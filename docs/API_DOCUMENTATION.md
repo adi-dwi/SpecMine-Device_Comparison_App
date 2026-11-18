@@ -23,8 +23,8 @@ Errors use `{ "message": "...", "code": "...", "requestId": "..." }`. The health
 | `GET /api/devices` | Catalog filters below | `200` paginated `{ data, meta }` |
 | `GET /api/devices/brands` | Optional `category` | `200` with an array of brand names in `data` |
 | `GET /api/devices/:id` | Device ID in path | `200` with one normalized device in `data`; `404` if missing |
-| `POST /api/auth/register` | `{ name, email, password }` | `201` with `{ data: { token, expiresAt, user } }` |
-| `POST /api/auth/login` | `{ email, password }` | `200` with `{ data: { token, expiresAt, user } }` |
+| `POST /api/auth/register` | `{ name, email, password }` | `201`; default response includes `{ data: { token, expiresAt, user } }` |
+| `POST /api/auth/login` | `{ email, password }` | `200`; default response includes `{ data: { token, expiresAt, user } }` |
 
 ### Catalog query parameters
 
@@ -44,7 +44,9 @@ Example: `GET /api/devices?category=phones&brand=Google&minRam=8&sort=price_asc&
 
 ## Authenticated routes
 
-Send the opaque session token as `Authorization: Bearer <token>`. Register/login tokens are valid for seven days. The API stores a hash of the token in PostgreSQL.
+The frontend sends `X-Session-Mode: cookie` on register/login. In that mode the API sets an `HttpOnly` `auth_session` cookie and omits the token from the JSON response. The cookie is valid for seven days; production sets `Secure; SameSite=None; Partitioned`, and development uses `SameSite=Lax`. Authenticated routes accept this cookie or the existing `Authorization: Bearer <token>` header. The API stores only a hash of the opaque session token in PostgreSQL.
+
+Cookie-authenticated state-changing requests must include an `Origin` that matches the configured CORS allowlist. Send credentials on cross-origin browser requests. If a browser blocks the cross-site cookie, deploy the frontend and API on the same site or use the same-origin Vercel deployment. Legacy bearer clients continue to receive the token in register/login responses and remain supported.
 
 | Method and path | Body | Success |
 |---|---|---|

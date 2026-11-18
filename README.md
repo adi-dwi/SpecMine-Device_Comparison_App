@@ -13,7 +13,7 @@ SpecMine is a modern, full-stack web application that lets users intelligently s
 - **Recently Viewed:** Revisit the eight most recent device details on the same browser, stored as a versioned list of IDs.
 - **Detailed Specifications:** Access structured data for every device, covering processor/chipset, RAM/storage, display, battery, camera, connectivity, and more.
 - **Specification Completeness:** See how many source fields contain recorded values, without filling missing data with estimates.
-- **User Authentication:** Register and log in with database-backed opaque sessions and scrypt password hashing.
+- **User Authentication:** Register and log in with database-backed opaque sessions, HttpOnly cookies, and scrypt password hashing.
 - **Dark / Light Theme:** A class-based dark mode toggle powered by Tailwind CSS, with the preference persisted in `localStorage`.
 - **Responsive Design:** Tailwind layouts support desktop and mobile browsing.
 
@@ -129,14 +129,16 @@ See [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) for request parameters, va
 | GET | `/api/devices` | No | Paginated catalog with data/meta; supports page, limit, q, brand, category, availability, maxPrice, minRam, and sort (`relevance`, `price_asc`, `price_desc`, `ram_desc`, `year_desc`) |
 | GET | `/api/devices/brands?category=phones` | No | Brand options for a device category |
 | GET | `/api/devices/:id` | No | One device with a data envelope |
-| POST | `/api/auth/register` | No | Register with a data envelope containing token, expiry, and user |
-| POST | `/api/auth/login` | No | Login with a data envelope containing token, expiry, and user |
-| GET | `/api/auth/me` | Yes (Bearer) | Current user with a data envelope |
-| POST | `/api/auth/logout` | Yes (Bearer) | Revoke current session; returns 204 |
-| PUT | `/api/auth/profile` | Yes (Bearer) | Update account name/email |
-| PUT | `/api/auth/password` | Yes (Bearer) | Change password and revoke sessions |
-| GET/POST/DELETE | `/api/library/favorites[/:deviceId]` | Yes (Bearer) | List, add, remove favorites |
-| GET/POST/DELETE | `/api/library/comparisons[/:comparisonId]` | Yes (Bearer) | List, save, remove comparisons |
+| POST | `/api/auth/register` | No | Register; legacy clients receive a token, cookie-mode clients receive an HttpOnly session cookie |
+| POST | `/api/auth/login` | No | Login; legacy clients receive a token, cookie-mode clients receive an HttpOnly session cookie |
+| GET | `/api/auth/me` | Yes (Cookie or Bearer) | Current user with a data envelope |
+| POST | `/api/auth/logout` | Yes (Cookie or Bearer) | Revoke current session; returns 204 |
+| PUT | `/api/auth/profile` | Yes (Cookie or Bearer) | Update account name/email |
+| PUT | `/api/auth/password` | Yes (Cookie or Bearer) | Change password and revoke sessions |
+| GET/POST/DELETE | `/api/library/favorites[/:deviceId]` | Yes (Cookie or Bearer) | List, add, remove favorites |
+| GET/POST/DELETE | `/api/library/comparisons[/:comparisonId]` | Yes (Cookie or Bearer) | List, save, remove comparisons |
+
+The frontend uses cookie mode and does not persist bearer tokens in browser storage. Legacy API clients can continue using `Authorization: Bearer <token>`. Production cookie sessions require HTTPS and browser support for partitioned cookies. For the broadest browser compatibility, use a same-site frontend and API domain or the same-origin Vercel deployment; cross-site cookie behavior varies with browser privacy settings.
 
 ## Environment Variables
 
@@ -211,6 +213,7 @@ The [`vercel.json`](vercel.json) file handles SPA routing (filesystem-first, the
 - Point `CORS_ORIGIN` to your Vercel site URL. You can also include localhost while testing, for example:
   - `http://localhost:5173,https://your-site.vercel.app`
   - Add exact preview origins when needed; avoid broad wildcards for production unless every matching origin is trusted.
+- Cookie sessions use `SameSite=None; Secure; Partitioned` across production origins. A same-site custom domain is preferred where browser privacy settings block cross-site cookies.
 
 #### 3. Vercel (Frontend)
 
