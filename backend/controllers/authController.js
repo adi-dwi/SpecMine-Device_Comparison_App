@@ -8,15 +8,22 @@ import {
   validateRegisterPayload,
 } from "../validators/requestValidators.js";
 import { sendData } from "../utils/apiResponse.js";
+import { clearSessionCookie, setSessionCookie } from "../utils/sessionCookie.js";
 
-const formatAuthResponse = async (user) => {
+const sendAuthResponse = async (req, res, status, user) => {
   const session = await createSession(user.id);
-  return { token: session.token, expiresAt: session.expiresAt, user: {
+  setSessionCookie(res, session.token);
+  const response = { expiresAt: session.expiresAt, user: {
     id: user.id,
     name: user.name,
     email: user.email,
     createdAt: user.createdAt,
   }};
+
+  // Preserve the token response for existing clients. The new frontend opts into
+  // cookie-only auth so the bearer token never enters JavaScript memory.
+  if (req.get("x-session-mode") !== "cookie") response.token = session.token;
+  sendData(res, status, response);
 };
 
 const formatUserResponse = (user) => ({
@@ -40,7 +47,7 @@ const registerUser = async (req, res, next) => {
     const passwordHash = await hashPassword(password);
     const user = await createUser({ name, email, passwordHash });
 
-    sendData(res, 201, await formatAuthResponse(user));
+    await sendAuthResponse(req, res, 201, user);
   } catch (error) {
     next(error);
   }
@@ -64,7 +71,7 @@ const loginUser = async (req, res, next) => {
       throw new Error("Invalid email or password");
     }
 
-    sendData(res, 200, await formatAuthResponse(user));
+    await sendAuthResponse(req, res, 200, user);
   } catch (error) {
     next(error);
   }
@@ -114,6 +121,7 @@ const changePassword = async (req, res, next) => {
       throw error;
     }
 
+    clearSessionCookie(res);
     sendData(res, 200, { user: formatUserResponse(updatedUser) });
   } catch (error) {
     next(error);
@@ -121,7 +129,11 @@ const changePassword = async (req, res, next) => {
 };
 
 const logoutUser = async (req, res, next) => {
-  try { await revokeSession(req.sessionToken); res.status(204).end(); } catch (error) { next(error); }
+  try {
+    await revokeSession(req.sessionToken);
+    clearSessionCookie(res);
+    res.status(204).end();
+  } catch (error) { next(error); }
 };
 
 export { getCurrentUser, loginUser, logoutUser, registerUser, updateProfile, changePassword };

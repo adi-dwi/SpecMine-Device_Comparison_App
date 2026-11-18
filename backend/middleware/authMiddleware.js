@@ -1,24 +1,42 @@
 import { findActiveSessionUser } from "../repositories/sessionRepository.js";
+import { isOriginAllowed } from "../utils/originPolicy.js";
+import { clearSessionCookie, getSessionCookie } from "../utils/sessionCookie.js";
 
 const protect = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization ?? "";
 
-    if (!authHeader.startsWith("Bearer ")) {
+    const hasBearerToken = authHeader.startsWith("Bearer ");
+    const token = hasBearerToken ? authHeader.slice(7) : getSessionCookie(req);
+    const sessionSource = hasBearerToken ? "bearer" : token ? "cookie" : "none";
+
+    if (!token) {
       res.status(401);
       throw new Error("Authorization token is required");
     }
 
-    const token = authHeader.slice(7);
+    if (
+      sessionSource === "cookie" &&
+      !["GET", "HEAD", "OPTIONS"].includes(req.method.toUpperCase()) &&
+      !isOriginAllowed(req.get("origin"))
+    ) {
+      res.status(403);
+      const error = new Error("Origin is not allowed for this request");
+      error.code = "CSRF_REJECTED";
+      throw error;
+    }
+
     const user = await findActiveSessionUser(token);
 
     if (!user) {
       res.status(401);
+      if (sessionSource === "cookie") clearSessionCookie(res);
       throw new Error("User not found for this token");
     }
 
     req.user = user;
     req.sessionToken = token;
+    req.sessionSource = sessionSource;
 
     next();
   } catch (error) {

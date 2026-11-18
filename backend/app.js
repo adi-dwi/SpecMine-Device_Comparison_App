@@ -14,35 +14,11 @@ import requestContext from "./middleware/requestContext.js";
 import securityHeaders from "./middleware/securityHeaders.js";
 import { createRateLimit } from "./middleware/rateLimit.js";
 import libraryRoutes from "./routes/libraryRoutes.js";
+import { isOriginAllowed } from "./utils/originPolicy.js";
 
 dotenv.config();
 
 const PORT = Number.parseInt(globalThis.process?.env?.PORT ?? "8000", 10);
-const defaultAllowedOrigins = [
-  "http://localhost:5173",
-  "https://specmine.vercel.app",
-];
-const allowedOriginPatterns = (process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(",")
-  : defaultAllowedOrigins
-)
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
-const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const isOriginAllowed = (origin) =>
-  allowedOriginPatterns.some((pattern) => {
-    if (!pattern.includes("*")) {
-      return pattern === origin;
-    }
-
-    const wildcardRegex = new RegExp(
-      `^${pattern.split("*").map(escapeRegex).join(".*")}$`
-    );
-
-    return wildcardRegex.test(origin);
-  });
-
 const corsOptions = {
   origin(origin, callback) {
     if (!origin || isOriginAllowed(origin)) {
@@ -55,7 +31,7 @@ const corsOptions = {
     callback(corsError);
   },
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization"],
+  allowedHeaders: ["Content-Type", "Authorization", "X-Session-Mode"],
   credentials: true,
 };
 

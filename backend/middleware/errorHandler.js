@@ -8,7 +8,6 @@ const errorHandler = (err, req, res, _next) => {
     : res.statusCode >= 400
       ? res.statusCode
       : err.status || 500;
-  console.error(JSON.stringify({ level: "error", event: "request_failed", requestId: req.requestId, statusCode, message: err.message, stack: err.stack }));
   const message = statusCode >= 500
     ? "Internal server error"
     : isUniqueConflict
@@ -29,6 +28,17 @@ const errorHandler = (err, req, res, _next) => {
             : statusCode === 409
               ? "CONFLICT"
               : "INTERNAL_ERROR";
+
+  if (statusCode >= 500) {
+    console.error(JSON.stringify({
+      level: "error",
+      event: "request_failed",
+      requestId: req.requestId,
+      statusCode,
+      message: err.message,
+      stack: err.stack,
+    }));
+  }
 
   return res.status(statusCode).json({ message, code, requestId: req.requestId });
 };
