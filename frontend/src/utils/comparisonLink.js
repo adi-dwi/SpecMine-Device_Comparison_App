@@ -5,3 +5,9 @@ export const parseSharedComparisonIds = (rawIds) => {
   if (ids.some((id) => !/^[a-zA-Z0-9_-]{1,80}$/.test(id))) return null;
   return ids;
 };
+
+export const getSharedComparisonAction = (rawIds, previousRawIds) => {
+  if (rawIds === previousRawIds) return "unchanged";
+  if (rawIds) return "load";
+  return previousRawIds === undefined ? "initialize" : "reset";
+};

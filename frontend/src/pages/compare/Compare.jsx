@@ -10,7 +10,7 @@ import { getDeviceSectionKey, getSectionMeta } from "../devices/deviceSections";
 import { useAuth } from "../../context/useAuth";
 import { saveComparison } from "../../Api/libraryApi";
 import { getDeviceById } from "../../services/deviceServices";
-import { parseSharedComparisonIds } from "../../utils/comparisonLink";
+import { getSharedComparisonAction, parseSharedComparisonIds } from "../../utils/comparisonLink";
 
 const buildPopularComparisons = (devices) => {
   const pairs = [];
@@ -49,8 +49,8 @@ const Compare = () => {
   const [saveState, setSaveState] = useState("");
   const [shareReady, setShareReady] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
-  const initialSharedIds = useRef(searchParams.get("devices"));
-  const initialShareLoadStarted = useRef(false);
+  const lastProcessedSharedParamRef = useRef(undefined);
+  const pendingSharedLoadRef = useRef(false);
   const { isAuthenticated } = useAuth();
 
   const compareDevices = useMemo(() => selectedDevices.filter(Boolean), [selectedDevices]);
@@ -77,48 +77,97 @@ const Compare = () => {
   }, [query]);
 
   useEffect(() => {
-    if (initialShareLoadStarted.current) return;
-    initialShareLoadStarted.current = true;
-    const rawIds = initialSharedIds.current;
+    const rawIds = searchParams.get("devices");
+    const previousRawIds = lastProcessedSharedParamRef.current;
+    const action = getSharedComparisonAction(rawIds, previousRawIds);
+    if (action === "unchanged") return;
+
+    lastProcessedSharedParamRef.current = rawIds;
+
+    if (action === "reset") {
+      pendingSharedLoadRef.current = true;
+      setSaveState("");
+      setShareReady(false);
+      setComparedDevices([]);
+      return;
+    }
+
     if (!rawIds) {
+      setSaveState("");
       setShareReady(true);
       return;
     }
 
     let cancelled = false;
+    let completed = false;
+    pendingSharedLoadRef.current = true;
+    setSaveState("");
+    setShareReady(false);
+
     const loadSharedComparison = async () => {
       const ids = parseSharedComparisonIds(rawIds);
       if (!ids) {
+        completed = true;
         setSaveState("This comparison link is invalid. Choose devices and share a new link.");
+        setComparedDevices([]);
+        pendingSharedLoadRef.current = false;
         setShareReady(true);
         return;
       }
 
       const devices = await Promise.all(ids.map((id) => getDeviceById(id)));
       if (cancelled) return;
+      completed = true;
       const available = devices.filter(Boolean);
       setComparedDevices(available);
       if (available.length !== ids.length) {
         setSaveState("Some devices in this shared comparison are no longer available.");
       }
+      pendingSharedLoadRef.current = false;
       setShareReady(true);
     };
 
     loadSharedComparison().catch(() => {
       if (!cancelled) {
+        completed = true;
         setSaveState("Could not load the shared comparison. Please try again.");
+        setComparedDevices([]);
+        pendingSharedLoadRef.current = false;
         setShareReady(true);
       }
     });
-    return () => { cancelled = true; };
-  }, [setComparedDevices]);
+    return () => {
+      cancelled = true;
+      if (!completed) {
+        pendingSharedLoadRef.current = false;
+        if (lastProcessedSharedParamRef.current === rawIds) {
+          lastProcessedSharedParamRef.current = previousRawIds;
+        }
+      }
+    };
+  }, [searchParams, setComparedDevices]);
 
   useEffect(() => {
-    if (!shareReady) return;
+    if (
+      !shareReady &&
+      pendingSharedLoadRef.current &&
+      !searchParams.get("devices") &&
+      compareDevices.length === 0
+    ) {
+      pendingSharedLoadRef.current = false;
+      setShareReady(true);
+    }
+  }, [compareDevices, searchParams, shareReady]);
+
+  useEffect(() => {
+    if (!shareReady || pendingSharedLoadRef.current) return;
     const next = new URLSearchParams(searchParams);
     if (compareDevices.length >= 2) next.set("devices", compareDevices.map((device) => device.id).join(","));
     else next.delete("devices");
-    if (next.toString() !== searchParams.toString()) setSearchParams(next, { replace: true });
+    if (next.toString() !== searchParams.toString()) {
+      lastProcessedSharedParamRef.current = next.get("devices");
+      setSearchParams(next, { replace: true });
+    }
   }, [compareDevices, searchParams, setSearchParams, shareReady]);
 
   useEffect(() => {
