@@ -18,7 +18,7 @@ SpecMine is **substantially hardened, but not fully release-cleared for a public
 | AUTH-02 | Medium | Open | Production cookie sessions use `SameSite=None; Secure; Partitioned` for cross-origin deployments. Browser privacy controls can still restrict third-party cookies; WebKit documents default third-party cookie blocking and partitioning behavior ([WebKit Tracking Prevention](https://webkit.org/tracking-prevention/)). The frontend checks `/me` after login and explains when the cookie is unavailable. | Prefer same-site custom domains or same-origin API routing; verify the supported browser matrix before release. |
 | SEC-02 | Medium | Partially fixed | `backend/middleware/rateLimit.js` stores request buckets in process memory. Entry count is now capped and expired buckets are cleaned, but limits do not coordinate across app instances; bucket eviction under high IP churn can also weaken enforcement. | Retain the bounded in-memory limiter for a single instance. Add shared storage only if deployment uses multiple instances or observed traffic demonstrates a need. |
 | DB-01 | Medium | Partially fixed | Numbered SQL files exist in `supabase/migrations/`, but the backend does not record applied migration versions. It also performs idempotent schema setup on startup. Render now explicitly sets `NODE_ENV=production`, so the existing startup seed guard is active there. | Keep applying reviewed migrations before deployment. Add a migration runner/version ledger before schema changes need automated rollout or rollback. |
-| UI-01 | Medium | Open | `frontend/src/pages/compare/Compare.jsx` loads the `devices` URL parameter only on initial mount. A new comparison URL navigated to while the same page stays mounted is not reloaded. The picker also fetches only page 1 with a limit of 100, so devices beyond that result set are not selectable there. | Reconcile URL state on navigation and add picker pagination if catalog size makes the 100-result cap limiting. |
+| UI-01 | Low | Partially fixed | `frontend/src/pages/compare/Compare.jsx` now reloads changed `devices` URL parameters while mounted, including cancellation/reset handling for Strict Mode. The picker still fetches only page 1 with a limit of 100, so it cannot browse beyond those initial results without search. | Add picker pagination if the 100-result cap limits catalog discovery; browser-level navigation coverage remains pending. |
 | UI-02 | Medium (fixed) | Fixed | A rejected detail request could leave `frontend/src/pages/deviceDetails/deviceDetailsPage.jsx` on a spinner, and `getDeviceById` treated all non-OK statuses as missing devices. | Return `null` only for 404, show a retryable error for other failures, and ignore stale requests after navigation. |
 | API-01 | Low (fixed) | Fixed | Request logs previously included query strings, which may contain user search/filter terms. | Log `req.path` without query values. |
 | API-02 | Low | Open | Catalog filtering uses parameterized SQL and a fixed sort allowlist. Text search uses `%...%` ILIKE, which does not use the current B-tree index and can require a scan as the catalog grows. | Keep current behavior at the measured catalog size. Consider trigram or another search index only after larger-data plans or load measurements show a need. |
@@ -60,6 +60,7 @@ Session/favorites/saved-comparison plans were not obtained: the current local da
 - Removed query-string values from request logs.
 - Updated dependency lockfiles to remove all current live npm advisories; replaced `nodemon` with `node --watch` for the development script.
 - Moved the current frontend to HttpOnly session cookies, kept the Bearer API contract for legacy clients, added Origin checks for cookie-authenticated mutations, and clear the prior localStorage session key.
+- Made comparison share URLs reload when their `devices` parameter changes while the page is mounted; covered URL transition decisions in frontend tests.
 - Added tests for TLS configuration, password hashing, health/database failure responses, rate-limit bounds, pagination boundaries, library authorization scoping, and device-detail API failures.
 - Preserved and committed the debounced price-filter update that avoids a route refresh on each typed digit.
 - Updated README setup notes for Node watch mode and the optional database CA certificate.
@@ -67,7 +68,7 @@ Session/favorites/saved-comparison plans were not obtained: the current local da
 ## Verification results
 
 - **Backend tests:** 39 passed, 0 failed.
-- **Frontend tests:** 16 passed, 0 failed.
+- **Frontend tests:** 17 passed, 0 failed.
 - **Frontend lint:** passed.
 - **Frontend production build:** passed (Vite 7.3.8, 132 modules transformed).
 - **Dependency audit:** root, backend, and frontend each reported 0 current advisories from the npm registry on 2026-11-18.
@@ -83,7 +84,7 @@ Session/favorites/saved-comparison plans were not obtained: the current local da
 3. Use shared rate-limit storage if running multiple API instances or after measured abuse/traffic requires it.
 4. Add a dedicated disposable PostgreSQL integration environment for migrations, constraints, transaction behavior, database failures, and authenticated ownership tests.
 5. Run browser-level checks for responsive layouts, comparison table usability, form behavior, accessibility, and console errors.
-6. Revisit comparison URL synchronization and the 100-device picker limit as a focused UI change; keep applying numbered migrations explicitly because startup DDL is not a migration ledger.
+6. Revisit the 100-device picker limit if catalog discovery needs further paging; keep applying numbered migrations explicitly because startup DDL is not a migration ledger.
 
 ## Relevant commits
 
@@ -99,3 +100,7 @@ Session/favorites/saved-comparison plans were not obtained: the current local da
 - `74fc75c` — omit query values from request logs
 - `ec4df4a` — debounce catalog price filter updates
 - `7799a50` — update vulnerable dependency trees
+- `25f9b1d` — support HttpOnly session cookies in the API
+- `7e8bf0a` — move frontend auth to HttpOnly cookies
+- `ab08022` — document secure cookie authentication
+- `05dde90` — reload comparisons when share URLs change
