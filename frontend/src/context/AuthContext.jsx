@@ -1,128 +1,77 @@
 import { useEffect, useState } from "react";
 import { AuthContext } from "./AuthContextObject";
-import { getCurrentUser, loginUser as loginRequest, logoutUser as logoutRequest, registerUser as registerRequest, updateProfile as updateProfileRequest, changePassword as changePasswordRequest } from "../Api/authApi";
+import {
+  getCurrentUser,
+  loginUser as loginRequest,
+  logoutUser as logoutRequest,
+  registerUser as registerRequest,
+  updateProfile as updateProfileRequest,
+  changePassword as changePasswordRequest,
+} from "../Api/authApi";
 
-const STORAGE_KEY = "auth_session";
+const clearLegacySession = () => {
+  try {
+    window.localStorage.removeItem("auth_session");
+  } catch {
+    // The session cookie remains usable when browser storage is unavailable.
+  }
+};
 
 export const AuthProvider = ({ children }) => {
-  const [token, setToken] = useState(() => {
-    if (typeof window === "undefined") {
-      return "";
-    }
-
-    const storedSession = window.localStorage.getItem(STORAGE_KEY);
-
-    if (!storedSession) {
-      return "";
-    }
-
-    try {
-      return JSON.parse(storedSession).token ?? "";
-    } catch {
-      return "";
-    }
-  });
-  const [user, setUser] = useState(() => {
-    if (typeof window === "undefined") {
-      return null;
-    }
-
-    const storedSession = window.localStorage.getItem(STORAGE_KEY);
-
-    if (!storedSession) {
-      return null;
-    }
-
-    try {
-      return JSON.parse(storedSession).user ?? null;
-    } catch {
-      return null;
-    }
-  });
-  const [isLoading, setIsLoading] = useState(Boolean(token));
+  const [user, setUser] = useState(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     if (typeof window === "undefined") {
-      return;
-    }
-
-    if (!token || !user) {
-      window.localStorage.removeItem(STORAGE_KEY);
-      return;
-    }
-
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ token, user }));
-  }, [token, user]);
-
-  useEffect(() => {
-    if (!token) {
       setIsLoading(false);
-      return;
+      return undefined;
     }
 
     let isMounted = true;
+    clearLegacySession();
 
     const syncUser = async () => {
-      setIsLoading(true);
-
       try {
-        const data = await getCurrentUser(token);
-
-        if (!isMounted) {
-          return;
-        }
-
-        setUser(data.user);
+        const data = await getCurrentUser();
+        if (isMounted) setUser(data.user);
       } catch {
-        if (!isMounted) {
-          return;
-        }
-
-        setToken("");
-        setUser(null);
+        if (isMounted) setUser(null);
       } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
+        if (isMounted) setIsLoading(false);
       }
     };
 
     syncUser();
-
     return () => {
       isMounted = false;
     };
-  }, [token]);
+  }, []);
 
   const login = async (payload) => {
     const data = await loginRequest(payload);
-    setToken(data.token);
     setUser(data.user);
-    return data;
+    return { user: data.user };
   };
 
   const register = async (payload) => {
     const data = await registerRequest(payload);
-    setToken(data.token);
     setUser(data.user);
-    return data;
+    return { user: data.user };
   };
 
   const logout = async () => {
-    if (token) await logoutRequest(token).catch(() => {});
-    setToken("");
+    await logoutRequest().catch(() => {});
     setUser(null);
   };
 
   const updateProfile = async (payload) => {
-    const data = await updateProfileRequest(payload, token);
+    const data = await updateProfileRequest(payload);
     setUser(data.user);
     return data;
   };
 
   const changePassword = async (payload) => {
-    await changePasswordRequest(payload, token);
-    setToken("");
+    await changePasswordRequest(payload);
     setUser(null);
     return {};
   };
@@ -130,9 +79,8 @@ export const AuthProvider = ({ children }) => {
   return (
     <AuthContext.Provider
       value={{
-        token,
         user,
-        isAuthenticated: Boolean(token && user),
+        isAuthenticated: Boolean(user),
         isLoading,
         login,
         register,

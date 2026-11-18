@@ -51,7 +51,7 @@ const Compare = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialSharedIds = useRef(searchParams.get("devices"));
   const initialShareLoadStarted = useRef(false);
-  const { token, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   const compareDevices = useMemo(() => selectedDevices.filter(Boolean), [selectedDevices]);
   const canCompare = compareDevices.length >= 2;
@@ -221,7 +221,7 @@ const Compare = () => {
   const handleSaveComparison = async () => {
     if (!isAuthenticated) { setSaveState("Sign in to save comparisons."); return; }
     try {
-      await saveComparison({ name: compareDevices.map(getDeviceLabel).join(" vs "), deviceIds: compareDevices.map((device) => device.id) }, token);
+      await saveComparison({ name: compareDevices.map(getDeviceLabel).join(" vs "), deviceIds: compareDevices.map((device) => device.id) });
       setSaveState("Saved to your library.");
     } catch (error) { setSaveState(error.message); }
   };

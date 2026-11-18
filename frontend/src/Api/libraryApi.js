@@ -1,6 +1,10 @@
 import { getApiUrl } from "./apiBase.js";
-const request = async (path, token, options = {}) => {
-  const response = await fetch(getApiUrl(`/api/library${path}`), { ...options, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}`, ...options.headers } });
+const request = async (path, tokenOrOptions, maybeOptions = {}) => {
+  const token = typeof tokenOrOptions === "string" ? tokenOrOptions : "";
+  const options = typeof tokenOrOptions === "string" ? maybeOptions : (tokenOrOptions ?? maybeOptions ?? {});
+  const headers = { "Content-Type": "application/json", ...options.headers };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const response = await fetch(getApiUrl(`/api/library${path}`), { ...options, credentials: "include", headers });
   if (!response.ok) { const data = await response.json().catch(() => ({})); throw new Error(data.message || "Library request failed"); }
   return response.status === 204 ? null : response.json();
 };

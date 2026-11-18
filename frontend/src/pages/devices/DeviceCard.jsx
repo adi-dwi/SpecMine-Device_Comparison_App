@@ -7,7 +7,7 @@ import { addFavorite } from "../../Api/libraryApi";
 
 const DeviceCard = ({ device, isSelected, onToggleCompare }) => {
   const navigate = useNavigate();
-  const { token, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [saved, setSaved] = React.useState(false);
 
   if (!device || typeof device !== "object" || Object.keys(device).length === 0) {
@@ -65,7 +65,7 @@ const DeviceCard = ({ device, isSelected, onToggleCompare }) => {
       {isAuthenticated && (
         <button
           type="button"
-          onClick={async (event) => { event.stopPropagation(); await addFavorite(id, token); setSaved(true); }}
+          onClick={async (event) => { event.stopPropagation(); await addFavorite(id); setSaved(true); }}
           className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-md py-2 text-sm font-medium text-slate-500 transition hover:bg-rose-500/10 hover:text-rose-500 dark:text-slate-300"
         >
           <FiHeart className={saved ? "fill-rose-500 text-rose-500" : ""} /> {saved ? "Saved to Library" : "Save to Library"}
