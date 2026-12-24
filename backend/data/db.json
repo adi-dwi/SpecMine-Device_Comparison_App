@@ -20462,6 +20462,7 @@
     },
     {
       "id": "1",
+      "category": "phones",
       "brand": "Samsung",
       "model": "Galaxy S23",
       "price": 74999,
@@ -20480,6 +20481,7 @@
     },
     {
       "id": "2",
+      "category": "phones",
       "brand": "Apple",
       "model": "iPhone 14",
       "price": 79999,
@@ -20498,6 +20500,7 @@
     },
     {
       "id": "3",
+      "category": "phones",
       "brand": "OnePlus",
       "model": "OnePlus 11",
       "price": 61999,
@@ -20516,6 +20519,7 @@
     },
     {
       "id": "4",
+      "category": "phones",
       "brand": "Google",
       "model": "Pixel 7",
       "price": 59999,
@@ -20534,6 +20538,7 @@
     },
     {
       "id": "5",
+      "category": "phones",
       "brand": "Samsung",
       "model": "Galaxy S23 Ultra",
       "price": 124999,
@@ -20552,6 +20557,7 @@
     },
     {
       "id": "6",
+      "category": "phones",
       "brand": "Apple",
       "model": "iPhone 15",
       "price": 79999,
@@ -20570,6 +20576,7 @@
     },
     {
       "id": "7",
+      "category": "phones",
       "brand": "Apple",
       "model": "iPhone 15 Pro",
       "price": 134999,
@@ -20588,6 +20595,7 @@
     },
     {
       "id": "8",
+      "category": "phones",
       "brand": "OnePlus",
       "model": "OnePlus Nord 3",
       "price": 33999,
@@ -20625,6 +20633,7 @@
     },
     {
       "id": "10",
+      "category": "phones",
       "brand": "Xiaomi",
       "model": "Redmi Note 13 Pro",
       "price": 24999,
@@ -20643,6 +20652,7 @@
     },
     {
       "id": "11",
+      "category": "phones",
       "brand": "Google",
       "model": "Pixel 8",
       "price": 75999,
@@ -20661,6 +20671,7 @@
     },
     {
       "id": "12",
+      "category": "phones",
       "brand": "Google",
       "model": "Pixel 8 Pro",
       "price": 106999,
@@ -20679,6 +20690,7 @@
     },
     {
       "id": "13",
+      "category": "phones",
       "brand": "Nothing",
       "model": "Phone (2)",
       "price": 44999,
@@ -20697,6 +20709,7 @@
     },
     {
       "id": "14",
+      "category": "phones",
       "brand": "Motorola",
       "model": "Edge 40",
       "price": 29999,
@@ -20715,6 +20728,7 @@
     },
     {
       "id": "15",
+      "category": "phones",
       "brand": "Realme",
       "model": "GT 5 Pro",
       "price": 55999,
@@ -20733,6 +20747,7 @@
     },
     {
       "id": "16",
+      "category": "phones",
       "brand": "Samsung",
       "model": "Galaxy A54",
       "price": 38999,
@@ -20751,6 +20766,7 @@
     },
     {
       "id": "17",
+      "category": "phones",
       "brand": "Samsung",
       "model": "Galaxy S21 FE",
       "price": 34999,
@@ -20769,6 +20785,7 @@
     },
     {
       "id": "18",
+      "category": "phones",
       "brand": "Asus",
       "model": "ROG Phone 7",
       "price": 74999,
@@ -20787,6 +20804,7 @@
     },
     {
       "id": "19",
+      "category": "phones",
       "brand": "Sony",
       "model": "Xperia 1 V",
       "price": 139999,
@@ -20805,6 +20823,7 @@
     },
     {
       "id": "20",
+      "category": "phones",
       "brand": "Vivo",
       "model": "X100 Pro",
       "price": 89999,
@@ -21013,6 +21032,7 @@
     },
     {
       "id": "31",
+      "category": "phones",
       "brand": "Xiaomi",
       "model": "14",
       "price": 69999,
