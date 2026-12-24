@@ -5,9 +5,11 @@ import PageIntro from "../../components/Global-components/PageIntro";
 import { getDevicesInRange } from "../../Api/deviceApi";
 import { useCompare } from "../compare/context/useCompare";
 import { usePageTitle } from "../../hooks/usePageTitle";
+import { CHECKED_CHIP_PHONES } from "../../content/checkedChipPhones";
 import { formatPrice, getDeviceName, getLaunchYear, isRecorded } from "../../utils/deviceSpecs";
 import {
-  FINDER_BUDGETS, FINDER_CATEGORIES, FINDER_YEARS, MAX_NEEDS, NEEDS, buildFinderPath, rankDevices, readFinderParams, toggleNeed,
+  FINDER_BUDGETS, FINDER_CATEGORIES, FINDER_YEARS, MAX_NEEDS, SPEED_FROM_YEAR, SPEED_MAX_PRICE, buildFinderPath, getNeedsFor,
+  rankDevices, readFinderParams, toggleNeed,
 } from "./finderLogic";
 
 const PAGE_SIZE = 10;
@@ -90,6 +92,20 @@ const ResultCard = ({ entry, rank, isSelected, onToggleCompare }) => {
   );
 };
 
+const SpeedCoverage = ({ leftOutCount }) => (
+  <div className="rounded-2xl border border-slate-200 bg-white p-5 text-sm leading-6 text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
+    <p>
+      Speed covers only {CHECKED_CHIP_PHONES.length} phones: those launched in {SPEED_FROM_YEAR} or later, listed at up
+      to {formatPrice(SPEED_MAX_PRICE)}, whose chip we checked on the maker's page.
+      {leftOutCount > 0 && ` ${leftOutCount} other ${leftOutCount === 1 ? "model that fits" : "models that fit"} your choices ${leftOutCount === 1 ? "is" : "are"} left out, and some of those may be faster.`}
+    </p>
+    <details className="mt-2">
+      <summary className="cursor-pointer font-semibold text-sky-700 dark:text-sky-300">See the phones it covers</summary>
+      <p className="mt-2 text-slate-600 dark:text-slate-300">{CHECKED_CHIP_PHONES.join(", ")}.</p>
+    </details>
+  </div>
+);
+
 const FinderPage = () => {
   usePageTitle("Find a device");
   const [searchParams, setSearchParams] = useSearchParams();
@@ -118,8 +134,8 @@ const FinderPage = () => {
   };
 
   const isLoading = hasNeeds && catalog.key !== catalogKey;
-  const { results, modelCount } = useMemo(
-    () => (hasNeeds && !isLoading ? rankDevices(catalog.devices, { needs, platform }) : { results: [], modelCount: 0 }),
+  const { results, modelCount, leftOutCount } = useMemo(
+    () => (hasNeeds && !isLoading ? rankDevices(catalog.devices, { needs, platform }) : { results: [], modelCount: 0, leftOutCount: 0 }),
     [catalog.devices, hasNeeds, isLoading, needs, platform]
   );
   const { plural } = FINDER_CATEGORIES.find((item) => item.key === category);
@@ -151,7 +167,7 @@ const FinderPage = () => {
         </Question>
 
         <Question title="What matters most?" hint={`Pick up to ${MAX_NEEDS}. They count equally.`}>
-          {NEEDS.map((need) => {
+          {getNeedsFor(category).map((need) => {
             const active = needs.includes(need.key);
             return (
               <Choice
@@ -198,10 +214,14 @@ const FinderPage = () => {
                 : catalog.failed
                   ? "We couldn't load the catalog."
                   : modelCount === 0
-                    ? `No ${plural} fit these choices. Try a higher budget or an earlier year.`
+                    ? needs.includes("speed") && leftOutCount > 0
+                      ? "None of the phones we can rank by speed fit these choices."
+                      : `No ${plural} fit these choices. Try a higher budget or an earlier year.`
                     : `Best matches first, from ${modelCount} ${modelCount === 1 ? "model" : "models"} that fit.`}
           </p>
         </div>
+
+        {needs.includes("speed") && !isLoading && !catalog.failed && <SpeedCoverage leftOutCount={leftOutCount} />}
 
         {catalog.failed && !isLoading && hasNeeds && (
           <button
@@ -248,9 +268,10 @@ const FinderPage = () => {
       <section className="rounded-2xl border border-slate-200 bg-white/80 p-6 text-sm leading-6 text-slate-600 dark:border-slate-700 dark:bg-slate-800/50 dark:text-slate-300">
         <h2 className="text-lg font-bold text-slate-900 dark:text-slate-100">How the ranking works</h2>
         <p className="mt-2 max-w-3xl">
-          Each model is placed against the others that fit your budget, using the specs in our catalog. We don't rank speed or
-          cameras, because a chip name or a megapixel count doesn't tell you how a device performs. Confirm the specs on the
-          maker's page before you pay. <Link to="/about" className="font-semibold text-sky-700 underline underline-offset-4 dark:text-sky-300">More about our data</Link>
+          Each model is placed against the others that fit your budget, using the specs in our catalog. Speed goes by the
+          class of the chip, from entry-level to high-end, not by tests we ran, so phones in the same class can still differ. We
+          don't rank cameras, because a megapixel count doesn't tell you how photos turn out. Confirm the specs on the maker's
+          page before you pay. <Link to="/about" className="font-semibold text-sky-700 underline underline-offset-4 dark:text-sky-300">More about our data</Link>
         </p>
       </section>
     </div>

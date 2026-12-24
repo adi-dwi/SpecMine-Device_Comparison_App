@@ -46,6 +46,7 @@ export const GUIDES = [
     picks: [
       { label: "Big battery under Rs 20,000", budget: 20000, from: 2023, needs: ["battery"] },
       { label: "Plenty of RAM under Rs 30,000", budget: 30000, from: 2023, needs: ["ram"] },
+      { label: "Fast phones under Rs 30,000", budget: 30000, from: 2023, needs: ["speed"] },
       { label: "Compact phones under Rs 80,000", budget: 80000, from: 2022, needs: ["compact", "ram"] },
     ],
   },

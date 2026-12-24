@@ -27,6 +27,25 @@ test("shows each model once, in its best matching version", () => {
   assert.deepEqual(order(devices, { needs: ["storage"] }), ["b", "c"]);
 });
 
+test("speed ranks by chip class and leaves out phones whose chip wasn't checked", () => {
+  const devices = [
+    phone("mid", { brand: "POCO", model: "X5", processor: "Snapdragon 695" }),
+    phone("fast", { brand: "POCO", model: "X6 Pro", processor: "MediaTek Dimensity 8300-Ultra" }),
+    phone("unchecked", { model: "Nobody Checked", processor: "Snapdragon 7+ Gen 2" }),
+    phone("too-expensive", { brand: "Vivo", model: "V27", processor: "MediaTek Dimensity 7200", price: 32999 }),
+  ];
+  const { results, leftOutCount } = rankDevices(devices, { needs: ["speed"] });
+  assert.deepEqual(results.map(({ device }) => device.id), ["fast", "mid"]);
+  assert.equal(results[0].reasons[0].text, "High-end chip: MediaTek Dimensity 8300-Ultra");
+  assert.equal(leftOutCount, 2);
+  assert.equal(rankDevices(devices, { needs: ["battery"] }).leftOutCount, 0);
+});
+
+test("speed is only offered for phones", () => {
+  assert.deepEqual(readFinderParams(new URLSearchParams("category=tablets&needs=speed,battery")).needs, ["battery"]);
+  assert.deepEqual(readFinderParams(new URLSearchParams("category=phones&needs=speed,battery")).needs, ["speed", "battery"]);
+});
+
 test("filters by platform", () => {
   const devices = [phone("android"), phone("iphone", { os: "iOS" })];
   assert.deepEqual(order(devices, { needs: [], platform: "apple" }), ["iphone"]);
