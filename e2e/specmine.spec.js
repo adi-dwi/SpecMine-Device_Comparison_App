@@ -144,3 +144,44 @@ test("finder, guides, and device insights lead a buyer from needs to a compariso
   await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
   expect(pageErrors).toEqual([]);
 });
+
+test("search covers every category and accepts full names", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("textbox", { name: "Search by brand or model" });
+  await search.fill("MacBook");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/search\?q=MacBook/);
+  await expect(page.getByRole("heading", { name: "Laptops" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /MacBook Air/ })).toBeVisible();
+
+  await search.fill("iPad");
+  await search.press("Enter");
+  await expect(page.getByRole("heading", { name: "Tablets" })).toBeVisible();
+
+  await page.goto("/");
+  await search.fill("Samsung Galaxy S24");
+  await page.getByRole("button", { name: "Samsung Galaxy S24", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Galaxy S24", exact: true })).toBeVisible();
+
+  await page.goto("/search?q=Apple%20iPhone%2011");
+  await expect(page.getByRole("status")).toContainText('results for "Apple iPhone 11"');
+});
+
+test("going back to a long list keeps the loaded devices and the place in it", async ({ page }) => {
+  await page.goto("/devices?page=4");
+  const cards = page.locator("article");
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(96);
+  const names = await cards.locator("h3").allInnerTexts();
+  const firstName = names[0];
+
+  await cards.nth(60).scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+  const before = await page.evaluate(() => window.scrollY);
+  await cards.nth(60).locator("h3").click();
+  await expect(page).toHaveURL(/\/devices\/[^?]+$/);
+  await page.goBack();
+
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(96);
+  expect(await cards.first().locator("h3").innerText()).toBe(firstName);
+  await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(200);
+});

@@ -1,15 +1,19 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, useNavigationType, useSearchParams } from "react-router-dom";
 import { FiArrowRight } from "react-icons/fi";
 import Spinner from "../../components/Global-components/Spinner";
-import { getDeviceBrands, getDevicePage } from "../../Api/deviceApi";
+import { getDeviceBrands, searchDevices } from "../../Api/deviceApi";
+import { usePageTitle } from "../../hooks/usePageTitle";
 import { configuredApiBaseUrl } from "../../Api/apiBase";
 import DeviceCard from "./DeviceCard";
 import DeviceSectionSidebar from "../../components/Global-components/DeviceSectionSidebar";
 import { useCompare } from "../compare/context/useCompare";
 import { getSectionMeta } from "./deviceSections";
+import { useListScroll } from "./useListScroll";
 
 const BATCH_SIZE = 24;
+// The API returns at most 100 devices at a time, so earlier batches reload four at a time.
+const RESTORE_BATCHES = 4;
 const STORAGE_FILTER_SECTIONS = new Set(["phones", "laptops", "tablets"]);
 const BATTERY_FILTER_SECTIONS = new Set(["phones", "tablets"]);
 const DEFAULT_FILTERS = {
@@ -67,9 +71,14 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
     Object.entries(DEFAULT_FILTERS).map(([key, fallback]) => [key, searchParams.get(key) || fallback])
   );
   const activeSection = getSectionMeta(sectionKey);
+  usePageTitle(activeSection.label);
   const loadMoreSentinelRef = useRef(null);
   const priceCommitTimerRef = useRef(null);
   const hasLoadedCatalogRef = useRef(false);
+  const loadedRef = useRef({ queryKey: "", page: 0 });
+  const location = useLocation();
+  const navigationType = useNavigationType();
+  useListScroll(`${location.pathname}${location.search}`, { isReady: !loading, shouldRestore: navigationType === "POP" });
   const [priceDrafts, setPriceDrafts] = useState({ minPrice: filters.minPrice, maxPrice: filters.maxPrice });
 
   useEffect(() => {
@@ -101,9 +110,7 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
       }
       else setLoadingMore(true);
       try {
-        const result = await getDevicePage({
-          page,
-          limit: BATCH_SIZE,
+        const query = {
           q: searchTerm,
           category: activeSection.key,
           brand: filters.brand === "all" ? "" : filters.brand,
@@ -115,10 +122,22 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
           minBattery: filters.minBattery,
           minYear: filters.minYear,
           sort: filters.sort,
-        });
+        };
+        const queryKey = JSON.stringify(query);
+        const isNextBatch = loadedRef.current.queryKey === queryKey && loadedRef.current.page === page - 1;
+        // Opening a link or coming back to a later page has none of the earlier batches yet.
+        const isRestore = page > 1 && !isNextBatch;
+        const limit = isRestore ? BATCH_SIZE * RESTORE_BATCHES : BATCH_SIZE;
+        const requestedPages = isRestore
+          ? Array.from({ length: Math.ceil(page / RESTORE_BATCHES) }, (_, index) => index + 1)
+          : [page];
+        const results = await Promise.all(requestedPages.map((number) => searchDevices({ ...query, page: number, limit })));
         if (cancelled) return;
-        setDevices((current) => page === 1 ? result.data : [...current, ...result.data]);
-        setMeta(result.meta);
+        const loaded = results.flatMap(({ data }) => data);
+        const { total } = results[0].meta;
+        loadedRef.current = { queryKey, page };
+        setDevices((current) => isNextBatch ? [...current, ...loaded] : loaded.slice(0, page * BATCH_SIZE));
+        setMeta({ page, limit: BATCH_SIZE, total, totalPages: Math.ceil(total / BATCH_SIZE) });
         setLoadError("");
       } catch {
         if (!cancelled) setLoadError(getDeviceLoadErrorMessage());

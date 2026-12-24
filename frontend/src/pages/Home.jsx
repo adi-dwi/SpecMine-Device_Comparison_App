@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { FiArrowRight, FiBarChart2, FiCheckCircle, FiLogOut } from "react-icons/fi";
 import SearchBar from "../components/Global-components/SearchBar";
-import { getDeviceBrands, getDevicePage } from "../Api/deviceApi";
+import { getDeviceBrands, getDevicePage, searchDevices } from "../Api/deviceApi";
 import { getDeviceById } from "../services/deviceServices";
 import { getRecentlyViewedIds } from "../utils/recentlyViewed";
 import { useAuth } from "../context/useAuth";
@@ -45,7 +45,7 @@ const Home = () => {
       navigate("/devices");
       return;
     }
-    navigate(`/devices?search=${encodeURIComponent(query)}`);
+    navigate(`/search?q=${encodeURIComponent(query)}`);
   };
 
   useEffect(() => {
@@ -68,7 +68,7 @@ const Home = () => {
     }
     let cancelled = false;
     const timeoutId = window.setTimeout(() => {
-      getDevicePage({ q: query, limit: 30 })
+      searchDevices({ q: query, limit: 60 })
         .then(({ data }) => { if (!cancelled) setMatches(uniqueModels(data).slice(0, 8)); })
         .catch(() => { if (!cancelled) setMatches([]); });
     }, 250);
@@ -141,7 +141,7 @@ const Home = () => {
   }, [isAuthenticated, user]);
 
   const searchSuggestions = useMemo(
-    () => matches.map((device) => ({ id: device.id, label: getDeviceName(device), value: device.model })),
+    () => matches.map((device) => ({ id: device.id, label: getDeviceName(device), value: getDeviceName(device) })),
     [matches]
   );
 
@@ -212,7 +212,7 @@ const Home = () => {
               value={searchQuery}
               onChange={setSearchQuery}
               onSubmit={handleSearchSubmit}
-              onSuggestionSelect={handleSearchSubmit}
+              onSuggestionSelect={(_, suggestion) => navigate(`/devices/${suggestion.id}`)}
               suggestions={searchSuggestions}
             />
 

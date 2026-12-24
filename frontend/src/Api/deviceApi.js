@@ -39,6 +39,18 @@ const getDeviceBrands = async (category = "") => {
   return Array.isArray(brands) ? brands.filter((brand) => typeof brand === "string") : [];
 };
 
+/**
+ * Search by brand, model, or both. The API matches brand and model separately, so
+ * "Apple iPhone 11" finds nothing as one phrase. Then the first word is tried as the brand.
+ */
+const searchDevices = async ({ q = "", ...filters } = {}) => {
+  const query = q.trim().replace(/\s+/g, " ");
+  const result = await getDevicePage({ ...filters, q: query });
+  const [brand, ...model] = query.split(" ");
+  if (result.meta.total !== 0 || model.length === 0 || filters.brand) return result;
+  return getDevicePage({ ...filters, brand, q: model.join(" ") });
+};
+
 const RANGE_PAGE_SIZE = 100;
 const RANGE_CACHE_MS = 5 * 60_000;
 const rangeCache = new Map();
@@ -62,4 +74,4 @@ const getDevicesInRange = (filters = {}) => {
   return request;
 };
 
-export { getDeviceBrands, getDevicePage, getDevicesInRange };
+export { getDeviceBrands, getDevicePage, getDevicesInRange, searchDevices };

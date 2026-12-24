@@ -285,9 +285,9 @@ const DeviceDetailsPage = () => {
             <div className="rounded-[30px] bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.14),_transparent_52%),linear-gradient(145deg,_rgba(15,23,42,0.05),_rgba(15,23,42,0.02))] p-6 shadow-[0_30px_80px_-45px_rgba(15,23,42,0.5)] dark:bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.2),_transparent_52%),linear-gradient(145deg,_rgba(15,23,42,0.8),_rgba(15,23,42,0.95))]">
               <DeviceImage
                 src={device.image}
-                alt={`${device?.brand ?? 'Unknown Brand'} ${device.model}`}
+                alt={getDeviceName(device)}
+                sectionKey={activeSectionKey}
                 variant="details"
-                className="drop-shadow-[0_22px_40px_rgba(15,23,42,0.3)]"
               />
             </div>
           </div>

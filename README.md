@@ -6,7 +6,7 @@ SpecMine is a modern, full-stack web application that lets users intelligently s
 
 ## Key Features
 
-- **Advanced Device Search:** Quickly locate specific devices by brand name, model number, or product category using an interactive search bar with live autocomplete suggestions.
+- **Advanced Device Search:** Find devices in every category by brand, model, or full name, with live suggestions that open the device directly.
 - **Multi-Category Browsing:** Seamlessly navigate through six categories — Smartphones, Laptops, Tablets, Earbuds, Headphones, and Televisions — each with dedicated pages and sidebar navigation.
 - **Device Finder:** Pick a budget and up to three needs to get a ranked shortlist of phones or tablets, with the recorded specs behind each pick. The choices live in the URL, so a shortlist can be shared.
 - **Price Standing:** Device pages show how battery, RAM, storage, weight, and screen size compare with other models in the category priced within 20%, plus links to the model's other versions and a list of things to check before buying.

@@ -1,82 +1,64 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState } from "react";
+import { FiHeadphones, FiMonitor, FiSmartphone, FiTablet, FiTv } from "react-icons/fi";
 
 const sizeClasses = {
-  card: "h-36",
+  card: "h-28",
   details: "h-64 md:h-72",
-  compare: "h-28",
+  compare: "h-full",
 };
 
-const FALLBACK_IMAGE = "https://img.icons8.com/fluency/480/iphone-x.png";
+const iconSizes = {
+  card: "text-5xl",
+  details: "text-8xl",
+  compare: "text-4xl",
+};
 
-const DeviceImage = ({ src, alt, variant = "card", className = "" }) => {
-  const [isInView, setIsInView] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [hasError, setHasError] = useState(false);
-  const containerRef = useRef(null);
+const iconBySection = {
+  phones: FiSmartphone,
+  laptops: FiMonitor,
+  tablets: FiTablet,
+  earbuds: FiHeadphones,
+  headphones: FiHeadphones,
+  tvs: FiTv,
+};
 
-  useEffect(() => {
-    // If IntersectionObserver is not available in environment, load immediately
-    if (typeof window === "undefined" || !("IntersectionObserver" in window)) {
-      setIsInView(true);
-      return;
-    }
+// The catalog holds stand-ins that show some other device, not the one listed.
+const isStandIn = (src) => !src || src.startsWith("/placeholder") || src.includes("img.icons8.com");
 
-    const element = containerRef.current;
-    if (!element) return;
+const DeviceImage = ({ src, alt, sectionKey = "phones", variant = "card" }) => {
+  const [failedSrc, setFailedSrc] = useState(null);
+  const [loadedSrc, setLoadedSrc] = useState(null);
+  const sizeClass = sizeClasses[variant] || sizeClasses.card;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsInView(true);
-          observer.unobserve(element);
-        }
-      },
-      {
-        rootMargin: "200px 0px", // pre-fetch slightly before coming into view
-        threshold: 0.01,
-      }
+  if (isStandIn(src) || failedSrc === src) {
+    return (
+      <div
+        role="img"
+        aria-label={`${alt}, no photo available`}
+        className={`flex w-full flex-col items-center justify-center gap-3 rounded-lg bg-slate-100/70 text-slate-400 dark:bg-slate-800/60 dark:text-slate-500 ${sizeClass}`}
+      >
+        {React.createElement(iconBySection[sectionKey] || FiSmartphone, {
+          "aria-hidden": true,
+          className: iconSizes[variant] || iconSizes.card,
+          strokeWidth: 1,
+        })}
+        {variant === "details" && <span className="text-sm text-slate-500 dark:text-slate-400">No photo yet</span>}
+      </div>
     );
-
-    observer.observe(element);
-
-    return () => {
-      if (element) {
-        observer.unobserve(element);
-      }
-    };
-  }, []);
-
-  const imageSrc = hasError || !src ? FALLBACK_IMAGE : src;
+  }
 
   return (
-    <div
-      ref={containerRef}
-      className={`relative flex items-center justify-center overflow-hidden bg-transparent ${sizeClasses[variant] || "h-36"} ${className}`}
-    >
-      {/* Lightweight skeleton placeholder while waiting for viewport scroll or network */}
-      {(!isInView || !isLoaded) && (
-        <div className="absolute inset-0 flex items-center justify-center rounded-lg bg-slate-100/60 dark:bg-slate-800/40 animate-pulse">
-          <div className="h-8 w-8 rounded-full bg-slate-200 dark:bg-slate-700/60" />
-        </div>
-      )}
-
-      {isInView && (
-        <img
-          src={imageSrc}
-          alt={alt}
-          loading="lazy"
-          decoding="async"
-          onLoad={() => setIsLoaded(true)}
-          onError={() => {
-            if (!hasError) {
-              setHasError(true);
-            }
-          }}
-          className={`w-full ${sizeClasses[variant] || "h-36"} object-contain bg-transparent transition-all duration-300 hover:scale-105 ${
-            isLoaded ? "opacity-100" : "opacity-0"
-          } ${className}`}
-        />
-      )}
+    <div className={`relative flex items-center justify-center overflow-hidden ${sizeClass}`}>
+      {loadedSrc !== src && <div className="absolute inset-0 animate-pulse rounded-lg bg-slate-100/60 dark:bg-slate-800/40" />}
+      <img
+        src={src}
+        alt={alt}
+        loading="lazy"
+        decoding="async"
+        onLoad={() => setLoadedSrc(src)}
+        onError={() => setFailedSrc(src)}
+        className={`w-full object-contain transition-opacity duration-300 ${sizeClass} ${loadedSrc === src ? "opacity-100" : "opacity-0"}`}
+      />
     </div>
   );
 };

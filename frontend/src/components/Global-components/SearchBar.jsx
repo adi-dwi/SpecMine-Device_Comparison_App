@@ -48,7 +48,7 @@ const SearchBar = ({
     }
     setShowSuggestions(false);
     if (onSuggestionSelect) {
-      onSuggestionSelect(selectedValue);
+      onSuggestionSelect(selectedValue, suggestion);
       return;
     }
     if (onSubmit) {

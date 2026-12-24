@@ -21,6 +21,7 @@ import GuidesPage from "./pages/guides/GuidesPage";
 import GuidePage from "./pages/guides/GuidePage";
 import SpecsPage from "./pages/guides/SpecsPage";
 import AboutPage from "./pages/AboutPage";
+import SearchPage from "./pages/SearchPage";
 
 const router = createBrowserRouter([
   {
@@ -80,6 +81,10 @@ const router = createBrowserRouter([
         {
           path: "/library",
           element: <LibraryPage />,
+        },
+        {
+          path: "/search",
+          element: <SearchPage />,
         },
         {
           path: "/finder",

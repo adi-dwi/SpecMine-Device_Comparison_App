@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getDeviceBrands, getDevicePage, getDevicesInRange } from "./deviceApi.js";
+import { getDeviceBrands, getDevicePage, getDevicesInRange, searchDevices } from "./deviceApi.js";
 
 const withFetch = async (handler, run) => {
   const originalFetch = globalThis.fetch;
@@ -62,5 +62,21 @@ test("getDevicesInRange collects every page once and retries after a failure", a
     assert.deepEqual((await getDevicesInRange(filters)).map(({ id }) => id), [1, 2, 3]);
     await getDevicesInRange(filters);
     assert.equal(requests, 3);
+  });
+});
+
+test("searchDevices finds a full name when brand and model match separately", async () => {
+  const calls = [];
+  await withFetch(async (url) => {
+    const params = new URL(url, "http://localhost").searchParams;
+    calls.push([params.get("brand"), params.get("q"), params.get("limit")]);
+    const found = params.get("brand") === "Apple" && params.get("q") === "iPhone 11";
+    return jsonResponse({ data: found ? [{ id: 1 }] : [], meta: { page: 1, total: found ? 1 : 0, totalPages: 1 } });
+  }, async () => {
+    assert.deepEqual((await searchDevices({ q: " Apple  iPhone 11 ", limit: 8 })).data, [{ id: 1 }]);
+    assert.deepEqual(calls, [[null, "Apple iPhone 11", "8"], ["Apple", "iPhone 11", "8"]]);
+    calls.length = 0;
+    await searchDevices({ q: "Nothingness" });
+    assert.equal(calls.length, 1);
   });
 });
