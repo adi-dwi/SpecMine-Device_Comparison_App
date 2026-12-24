@@ -18,7 +18,15 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   page.on("console", (message) => {
     if (message.type() === "error") consoleErrors.push(message.text());
   });
+  // Leaving a page cancels its open requests, which would count as API failures below.
+  const pendingApiRequests = new Set();
+  page.on("request", (requestEvent) => {
+    if (new URL(requestEvent.url()).origin === apiOrigin) pendingApiRequests.add(requestEvent);
+  });
+  page.on("requestfinished", (requestEvent) => pendingApiRequests.delete(requestEvent));
+  const waitForApi = () => expect.poll(() => pendingApiRequests.size).toBe(0);
   page.on("requestfailed", (requestEvent) => {
+    pendingApiRequests.delete(requestEvent);
     const failure = { url: requestEvent.url(), error: requestEvent.failure()?.errorText };
     if (new URL(requestEvent.url()).origin === apiOrigin) apiFailures.push(failure);
     else failedExternalRequests.push(failure);
@@ -37,6 +45,8 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   await page.getByLabel("Password").fill("SpecMineBrowserTest2026!");
   await page.getByRole("button", { name: "Register" }).click();
   await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "What do you need it for?" })).toBeVisible();
+  await waitForApi();
 
   const sessionCookie = (await page.context().cookies()).find((cookie) => cookie.name === "auth_session");
   expect(sessionCookie?.httpOnly).toBeTruthy();
@@ -45,6 +55,9 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   );
   await page.reload();
   expect((await currentUserResponsePromise).ok()).toBeTruthy();
+
+  await expect(page.getByRole("heading", { name: "What do you need it for?" })).toBeVisible();
+  await waitForApi();
 
   const searchValue = String(first.model).split(" ").at(-1);
   await page.goto(`/devices?search=${encodeURIComponent(searchValue)}&availability=available&sort=price_asc`);
@@ -56,6 +69,7 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   );
   expect(accessibleControlIssues).toEqual([]);
 
+  await waitForApi();
   await page.goto("/devices");
   const cards = page.locator("article");
   await expect(cards).toHaveCount(24);
@@ -67,6 +81,7 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   // in the viewport (notably in WebKit); require that pagination advances.
   await expect.poll(() => cards.count(), { timeout: 20_000 }).toBeGreaterThanOrEqual(48);
 
+  await waitForApi();
   await page.goto(`/compare?devices=${encodeURIComponent(`${first.id},${second.id}`)}`);
   await expect(page.getByRole("heading", { name: "Comparison Results" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Share link" })).toBeEnabled();
@@ -76,6 +91,7 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   await expect(page.getByText(/Comparison link copied\.|devices=/)).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`devices=${encodeURIComponent(`${first.id},${second.id}`)}`));
 
+  await waitForApi();
   await page.goto("/library");
   await expect(page.getByRole("heading", { name: "Your library" })).toBeVisible();
   const favorites = page.locator("section").filter({ has: page.getByRole("heading", { name: "Favorite devices" }) }).last();
