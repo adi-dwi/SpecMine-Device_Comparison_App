@@ -182,7 +182,7 @@ const Compare = () => {
         });
         if (!cancelled) setAllDevices(data);
       } catch (error) {
-        if (!cancelled) {
+        if (!cancelled && error.name !== "AbortError") {
           setAllDevices([]);
           console.error("Failed to fetch devices", error.message);
         }

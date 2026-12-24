@@ -230,10 +230,11 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
           <div className="rounded-[24px] bg-sky-50/70 p-4 ring-1 ring-sky-100 dark:bg-slate-800/80 dark:ring-slate-700">
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
               <div>
-                <label className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                <label htmlFor="availability-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
                   Availability
                 </label>
                 <select
+                  id="availability-filter"
                   value={filters.availability}
                   onChange={(e) => updateQuery({ availability: e.target.value })}
                   className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
@@ -245,10 +246,11 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                <label htmlFor="brand-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
                   Brand
                 </label>
                 <select
+                  id="brand-filter"
                   value={filters.brand}
                   onChange={(e) => updateQuery({ brand: e.target.value })}
                   className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
@@ -263,10 +265,11 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                <label htmlFor="max-price-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
                   Max price (Rs)
                 </label>
                 <input
+                  id="max-price-filter"
                   type="number"
                   min="0"
                   value={maxPriceDraft}
@@ -277,10 +280,11 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                <label htmlFor="min-ram-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
                   Min RAM
                 </label>
                 <select
+                  id="min-ram-filter"
                   value={filters.minRam}
                   onChange={(e) => updateQuery({ minRam: e.target.value })}
                   className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
@@ -295,10 +299,11 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
               </div>
 
               <div>
-                <label className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                <label htmlFor="sort-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
                   Sort by
                 </label>
                 <select
+                  id="sort-filter"
                   value={filters.sort}
                   onChange={(e) => updateQuery({ sort: e.target.value })}
                   className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
