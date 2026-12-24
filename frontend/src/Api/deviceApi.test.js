@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { getDeviceBrands, getDevicePage } from "./deviceApi.js";
+import { getDeviceBrands, getDevicePage, getDevicesInRange } from "./deviceApi.js";
 
 const withFetch = async (handler, run) => {
   const originalFetch = globalThis.fetch;
@@ -44,5 +44,23 @@ test("getDeviceBrands encodes category and returns only brand strings", async ()
     return jsonResponse({ data: ["Acme", null, 4] });
   }, async () => {
     assert.deepEqual(await getDeviceBrands("smart TVs"), ["Acme"]);
+  });
+});
+
+test("getDevicesInRange collects every page once and retries after a failure", async () => {
+  const filters = { category: "phones", maxPrice: 20000 };
+  await withFetch(async () => jsonResponse({}, false), async () => {
+    await assert.rejects(getDevicesInRange(filters), /Failed to fetch devices/);
+  });
+
+  let requests = 0;
+  await withFetch(async (url) => {
+    requests += 1;
+    const page = Number(new URL(url, "http://localhost").searchParams.get("page"));
+    return jsonResponse({ data: [{ id: page }], meta: { page, totalPages: 3 } });
+  }, async () => {
+    assert.deepEqual((await getDevicesInRange(filters)).map(({ id }) => id), [1, 2, 3]);
+    await getDevicesInRange(filters);
+    assert.equal(requests, 3);
   });
 });

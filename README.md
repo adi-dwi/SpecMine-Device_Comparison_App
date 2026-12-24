@@ -8,13 +8,16 @@ SpecMine is a modern, full-stack web application that lets users intelligently s
 
 - **Advanced Device Search:** Quickly locate specific devices by brand name, model number, or product category using an interactive search bar with live autocomplete suggestions.
 - **Multi-Category Browsing:** Seamlessly navigate through six categories — Smartphones, Laptops, Tablets, Earbuds, Headphones, and Televisions — each with dedicated pages and sidebar navigation.
+- **Device Finder:** Pick a budget and up to three needs to get a ranked shortlist of phones or tablets, with the recorded specs behind each pick. The choices live in the URL, so a shortlist can be shared.
+- **Price Standing:** Device pages show how battery, RAM, storage, weight, and screen size compare with other models in the category priced within 20%, plus links to the model's other versions and a list of things to check before buying.
+- **Buying Guides and Specs Explained:** A short guide for each device category and plain explanations of common specs, kept in `frontend/src/content/`.
 - **Side-by-Side Comparisons:** Compare up to three devices simultaneously with a detailed spec table that highlights the "best value" for each specification (e.g., highest RAM, lowest price) using a custom heuristic scoring engine.
 - **Differences Only:** Hide matching rows in a comparison, and see how many specs each device leads.
 - **Similar Devices:** Device pages list the closest matches by price, screen size, RAM, and launch year.
 - **Shareable Comparisons:** Share a comparison URL that restores up to three devices and handles unavailable catalog entries gracefully.
 - **Recently Viewed:** Revisit the eight most recent device details on the same browser, stored as a versioned list of IDs.
 - **Detailed Specifications:** Access structured data for every device, covering processor/chipset, RAM/storage, display, battery, camera, connectivity, and more.
-- **Specification Completeness:** See how many source fields contain recorded values, without filling missing data with estimates.
+- **Specification Completeness:** See how many specs are recorded. Placeholder text such as "Not specified" counts as missing, and gaps are never filled with estimates.
 - **User Authentication:** Register and log in with database-backed opaque sessions, HttpOnly cookies, and scrypt password hashing.
 - **Dark / Light Theme:** A class-based dark mode toggle powered by Tailwind CSS, with the preference persisted in `localStorage`.
 - **Responsive Design:** Tailwind layouts support desktop and mobile browsing.
@@ -54,7 +57,7 @@ The frontend uses the same `/api` paths in development and production. Vite prox
 
 - `api/[...path].js` routes Vercel API requests to Express.
 - `backend/` contains the Express app, config, controllers, middleware, repositories, routes, scripts, tests, validators, utilities, and `data/db.json`.
-- `frontend/src/` contains the React API clients, components, contexts, pages, services, and utilities.
+- `frontend/src/` contains the React API clients, components, contexts, guide content, hooks, pages, services, and utilities.
 - `supabase/migrations/` contains the versioned PostgreSQL schema changes.
 - `docs/API_DOCUMENTATION.md` and `docs/DATABASE_SCHEMA.md` document the implemented API and schema.
 - `render.yaml` and `vercel.json` contain deployment configuration for their respective targets.

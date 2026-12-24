@@ -50,7 +50,7 @@ const parseProcessorScore = (value) => {
   const allNumbers = lower.match(/\d+/g)?.map(Number) || [];
   const maxNumber = allNumbers.length ? Math.max(...allNumbers) : 0;
 
-  if (/a\d+/i.test(value)) {
+  if (/^(apple\s+)?a\d+/i.test(value.trim())) {
     const appleGen = Number((value.match(/a(\d+)/i) || [])[1] || 0);
     return 50000 + appleGen * 100 + maxNumber;
   }

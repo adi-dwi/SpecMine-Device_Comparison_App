@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 
 const Footer = () => {
   return (
@@ -7,10 +8,10 @@ const Footer = () => {
         <p className="text-center sm:text-left">
           &copy; {new Date().getFullYear()} SpecMine. All rights reserved.
         </p>
-        <div className="flex justify-center gap-6 sm:justify-end">
-          <span className="cursor-pointer hover:text-slate-900 dark:hover:text-slate-200">Privacy</span>
-          <span className="cursor-pointer hover:text-slate-900 dark:hover:text-slate-200">Terms</span>
-          <span className="cursor-pointer hover:text-slate-900 dark:hover:text-slate-200">Contact</span>
+        <div className="flex justify-center gap-5 whitespace-nowrap sm:justify-end">
+          <Link to="/guides" className="hover:text-slate-900 dark:hover:text-slate-200">Buying guides</Link>
+          <Link to="/specs" className="hover:text-slate-900 dark:hover:text-slate-200">Specs explained</Link>
+          <Link to="/about" className="hover:text-slate-900 dark:hover:text-slate-200">Our data</Link>
         </div>
       </div>
     </footer>

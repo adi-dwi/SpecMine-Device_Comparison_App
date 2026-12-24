@@ -101,3 +101,46 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   );
   expect(unexpectedConsoleErrors).toEqual([]);
 });
+
+test("finder, guides, and device insights lead a buyer from needs to a comparison", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  const expectNoSidewaysScroll = async () => {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  };
+
+  await page.goto("/");
+  await expectNoSidewaysScroll();
+  await page.getByRole("link", { name: /Battery that lasts/ }).click();
+  await expect(page).toHaveURL(/\/finder\?.*needs=battery/);
+  const results = page.locator("ol > li");
+  await expect(results).toHaveCount(10);
+
+  const batteries = (await results.locator("ul li").allInnerTexts()).map((text) => Number(text.replace(/[^0-9]/g, "")));
+  expect(batteries).toEqual([...batteries].sort((first, second) => second - first));
+
+  await page.getByRole("button", { name: "Small and easy to hold" }).click();
+  await expect(page).toHaveURL(/needs=battery%2Ccompact/);
+  await expectNoSidewaysScroll();
+
+  await results.nth(0).getByRole("button", { name: "Add to Compare" }).click();
+  await results.nth(1).getByRole("button", { name: "Add to Compare" }).click();
+  await expect(page.getByRole("link", { name: /Compare your 2 picks/ })).toBeVisible();
+
+  await results.first().getByRole("link").click();
+  await expect(page.getByRole("heading", { name: "How it compares at this price" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Check before you buy" })).toBeVisible();
+  await expectNoSidewaysScroll();
+
+  await page.getByRole("link", { name: "How to choose a phone" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "How to choose a phone" })).toBeVisible();
+  await page.getByRole("link", { name: "Battery capacity" }).click();
+  await expect(page).toHaveURL(/\/specs#battery$/);
+  await expect(page.locator("#battery")).toBeInViewport();
+  await expectNoSidewaysScroll();
+
+  await page.goto("/guides/not-a-guide");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});

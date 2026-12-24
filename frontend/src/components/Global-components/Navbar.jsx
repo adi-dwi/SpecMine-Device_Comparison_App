@@ -41,8 +41,8 @@ const Navbar = () => {
   }, [menuOpen]);
 
   // Signed-in users have more links, so theirs need a wider screen to fit.
-  const inlineLinks = isAuthenticated ? "hidden lg:contents" : "hidden md:contents";
-  const menuOnly = isAuthenticated ? "lg:hidden" : "md:hidden";
+  const inlineLinks = isAuthenticated ? "hidden xl:contents" : "hidden md:contents";
+  const menuOnly = isAuthenticated ? "xl:hidden" : "md:hidden";
 
   const handleLogout = async () => {
     setMenuOpen(false);
@@ -77,12 +77,14 @@ const Navbar = () => {
           <div className={inlineLinks}>
             <NavLink to="/" end className={linkClass}>Home</NavLink>
             <NavLink to="/devices" end className={linkClass}>Devices</NavLink>
+            <NavLink to="/finder" end className={linkClass}>Finder</NavLink>
             <NavLink to="/compare" end className={linkClass}>Compare</NavLink>
+            <NavLink to="/guides" className={linkClass}>Guides</NavLink>
             {isAuthenticated ? (
               <>
                 <NavLink to="/dashboard" end className={linkClass}>Dashboard</NavLink>
                 <NavLink to="/library" end className={linkClass}>Library</NavLink>
-                <span className="hidden max-w-40 truncate text-sm text-slate-600 dark:text-slate-300 xl:inline">
+                <span className="hidden max-w-40 truncate text-sm text-slate-600 dark:text-slate-300 2xl:inline">
                   {user?.name}
                 </span>
                 <NavLink
@@ -145,7 +147,9 @@ const Navbar = () => {
         >
           <NavLink to="/" end onClick={() => setMenuOpen(false)} className={menuLinkClass}>Home</NavLink>
           <NavLink to="/devices" onClick={() => setMenuOpen(false)} className={menuLinkClass}>Devices</NavLink>
+          <NavLink to="/finder" onClick={() => setMenuOpen(false)} className={menuLinkClass}>Finder</NavLink>
           <NavLink to="/compare" onClick={() => setMenuOpen(false)} className={menuLinkClass}>Compare</NavLink>
+          <NavLink to="/guides" onClick={() => setMenuOpen(false)} className={menuLinkClass}>Guides</NavLink>
           {isAuthenticated ? (
             <>
               <NavLink to="/dashboard" onClick={() => setMenuOpen(false)} className={menuLinkClass}>Dashboard</NavLink>

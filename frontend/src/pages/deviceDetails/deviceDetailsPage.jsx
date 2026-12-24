@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import {
   FiCamera,
   FiCheckCircle,
@@ -17,6 +17,12 @@ import DeviceCard from "../devices/DeviceCard";
 import { getDeviceById, getSimilarDevices } from "../../services/deviceServices";
 import { formatDeviceValue, formatSpecValue } from "../../utils/formatDeviceValue";
 import { recordRecentlyViewed } from "../../utils/recentlyViewed";
+import { formatPrice, getDeviceName, isRecorded } from "../../utils/deviceSpecs";
+import { getTermForField } from "../../content/specTerms";
+import { usePageTitle } from "../../hooks/usePageTitle";
+import PriceStanding from "./PriceStanding";
+import DeviceVersions from "./DeviceVersions";
+import BuyerChecks from "./BuyerChecks";
 
 const EXCLUDED_SPEC_KEYS = [
   "id",
@@ -27,6 +33,7 @@ const EXCLUDED_SPEC_KEYS = [
   "image",
   "specifications",
   "camera",
+  "cameraDetails",
   "connectivity",
 ];
 
@@ -34,15 +41,6 @@ const formatLabel = (key) =>
   key
     .replace(/([A-Z])/g, " $1")
     .replace(/^./, (char) => char.toUpperCase());
-
-const hasRecordedValue = (value) => {
-  if (value === null || value === undefined) return false;
-  if (typeof value === "string") return value.trim().length > 0;
-  if (typeof value === "number") return Number.isFinite(value);
-  if (Array.isArray(value)) return value.some(hasRecordedValue);
-  if (typeof value === "object") return Object.values(value).some(hasRecordedValue);
-  return true;
-};
 
 const SPEC_GROUPS = [
   {
@@ -62,15 +60,15 @@ const SPEC_GROUPS = [
     fields: [
       ["Screen", "display"],
       ["Refresh Rate", "refreshRate"],
-      ["Storage", "storage"],
-      ["RAM", "ram"],
     ],
   },
   {
-    title: "Chipset",
+    title: "Performance",
     icon: FiCpu,
     fields: [
       ["Processor", "processor"],
+      ["RAM", "ram"],
+      ["Storage", "storage"],
       ["Battery", "battery"],
       ["Charging", "charging"],
     ],
@@ -136,6 +134,7 @@ const DeviceDetailsPage = () => {
 
   const isSelectedForCompare = selectedDevices.some((item) => item.id === device?.id);
   const canSelectMore = selectedDevices.length < 3 || isSelectedForCompare;
+  usePageTitle(device ? getDeviceName(device) : undefined);
   const activeSectionKey = useMemo(() => getDeviceSectionKey(device), [device]);
 
   const heroHighlights = useMemo(() => {
@@ -145,10 +144,10 @@ const DeviceDetailsPage = () => {
         : formatSpecValue(device, "camera");
 
     return [
-      { label: formatSpecValue(device, "processor") || "Processor N/A", icon: FiCpu },
-      { label: formatSpecValue(device, "display") || "Display N/A", icon: FiSmartphone },
-      { label: cameraLabel || "Camera N/A", icon: FiCamera },
-    ];
+      { label: formatSpecValue(device, "processor"), icon: FiCpu },
+      { label: formatSpecValue(device, "display"), icon: FiSmartphone },
+      { label: cameraLabel, icon: FiCamera },
+    ].filter(({ label }) => isRecorded(label));
   }, [device]);
 
   const specGroups = useMemo(
@@ -162,18 +161,14 @@ const DeviceDetailsPage = () => {
             if (key === "available") {
               value = device?.available ? "Available" : "Out of stock";
             } else if (key === "price") {
-              const formatted = formatDeviceValue(device?.price);
-              value =
-                formatted === "N/A"
-                  ? "N/A"
-                  : `Rs ${Number(device.price).toLocaleString("en-IN")}`;
+              value = isRecorded(device?.price) ? formatPrice(device.price) : "N/A";
             } else {
               value = formatSpecValue(device, key);
             }
 
-            return { label, value };
+            return { label, key, value };
           })
-          .filter((item) => item.value && item.value !== "N/A"),
+          .filter((item) => isRecorded(item.value)),
       })).filter((group) => group.items.length > 0),
     [device]
   );
@@ -183,7 +178,7 @@ const DeviceDetailsPage = () => {
     return Object.entries(device).filter(([key]) => !EXCLUDED_SPEC_KEYS.includes(key));
   }, [device]);
   const completeness = useMemo(() => {
-    const knownSpecs = specs.filter(([, value]) => hasRecordedValue(value));
+    const knownSpecs = specs.filter(([, value]) => isRecorded(value));
     return { available: knownSpecs.length, total: specs.length };
   }, [specs]);
 
@@ -216,8 +211,8 @@ const DeviceDetailsPage = () => {
       <div className="xl:sticky xl:top-24 xl:self-start">
         <DeviceSectionSidebar
           activeSectionKey={activeSectionKey}
-          title="BenchMark Pro"
-          subtitle="Technical Architect"
+          title="SpecMine"
+          subtitle="Browse device families"
         />
       </div>
 
@@ -246,7 +241,7 @@ const DeviceDetailsPage = () => {
                   {device.model}
                 </h1>
                 <p className="mt-4 text-3xl font-bold text-slate-900 dark:text-slate-100">
-                  Rs {device.price?.toLocaleString("en-IN")}
+                  {formatPrice(device.price)}
                 </p>
               </div>
 
@@ -263,6 +258,8 @@ const DeviceDetailsPage = () => {
                   </div>
                 ))}
               </div>
+
+              <DeviceVersions device={device} />
 
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 <button
@@ -296,6 +293,8 @@ const DeviceDetailsPage = () => {
           </div>
         </section>
 
+        <PriceStanding device={device} />
+
         <section className="rounded-[34px] bg-sky-50/70 px-7 py-8 ring-1 ring-sky-100 dark:bg-slate-900/70 dark:ring-slate-800 lg:px-10 lg:py-10">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
@@ -303,17 +302,10 @@ const DeviceDetailsPage = () => {
                 Technical Specifications
               </h2>
               <p className="mt-2 text-base text-slate-500 dark:text-slate-400">
-                Exhaustive data mining of hardware capabilities.
+                {completeness.available} of {completeness.total} specs recorded. Select a spec's name to see what it means.
               </p>
             </div>
-            <div className="inline-flex items-center rounded-full bg-sky-100 px-4 py-2 text-xs font-bold uppercase tracking-[0.22em] text-sky-700 dark:bg-slate-800 dark:text-sky-300">
-              REV 2.4
-            </div>
           </div>
-
-          <p className="mb-5 text-sm text-slate-600 dark:text-slate-400" aria-label="Specification completeness">
-            {completeness.available} of {completeness.total} specification fields have recorded values.
-          </p>
 
           <div className="mt-8 grid gap-5 lg:grid-cols-2 2xl:grid-cols-4">
             {specGroups.map((group) => {
@@ -337,7 +329,14 @@ const DeviceDetailsPage = () => {
                     {group.items.map((item) => (
                       <div key={item.label} className="grid gap-1">
                         <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400 dark:text-slate-500">
-                          {item.label}
+                          {getTermForField(item.key) ? (
+                            <Link
+                              to={`/specs#${getTermForField(item.key).id}`}
+                              className="underline decoration-dotted underline-offset-4 hover:text-sky-600 dark:hover:text-sky-300"
+                            >
+                              {item.label}
+                            </Link>
+                          ) : item.label}
                         </p>
                         <p className="text-lg font-semibold text-slate-900 dark:text-slate-100">
                           {item.value}
@@ -350,6 +349,8 @@ const DeviceDetailsPage = () => {
             })}
           </div>
         </section>
+
+        <BuyerChecks device={device} sectionKey={activeSectionKey} />
 
         {similarDevices.length > 0 && (
           <section aria-labelledby="similar-devices-heading">
@@ -386,7 +387,7 @@ const DeviceDetailsPage = () => {
                   {formatLabel(key)}
                 </p>
                 <p className="text-sm font-medium text-slate-700 dark:text-slate-200">
-                  {formatDeviceValue(value)}
+                  {isRecorded(value) ? formatDeviceValue(value) : "Not recorded"}
                 </p>
               </div>
             ))}

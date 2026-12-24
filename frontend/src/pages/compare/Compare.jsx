@@ -10,6 +10,7 @@ import { getDeviceSectionKey, getSectionMeta } from "../devices/deviceSections";
 import { useAuth } from "../../context/useAuth";
 import { saveComparison } from "../../Api/libraryApi";
 import { getDeviceById } from "../../services/deviceServices";
+import { getDeviceName } from "../../utils/deviceSpecs";
 import { getSharedComparisonAction, parseSharedComparisonIds } from "../../utils/comparisonLink";
 
 const buildPopularComparisons = (devices) => {
@@ -32,7 +33,7 @@ const buildPopularComparisons = (devices) => {
   return pairs.slice(0, 6);
 };
 
-const getDeviceLabel = (device) => `${device?.brand || ""} ${device?.model || ""}`.trim();
+const getDeviceLabel = getDeviceName;
 
 const Compare = () => {
   const {
@@ -348,7 +349,7 @@ const Compare = () => {
         <div className="border-b border-slate-200/80 px-6 py-6 dark:border-slate-700">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Select Mobiles to Compare</h2>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Select devices to compare</h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {activeSectionLabel
                   ? `Currently comparing ${activeSectionLabel}. All devices must belong to the ${activeSectionLabel} category.`
@@ -543,7 +544,7 @@ const Compare = () => {
       <section className="rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-[0_18px_60px_-45px_rgba(15,23,42,0.45)] dark:border-slate-700 dark:bg-slate-800/50">
         <div className="mb-5 flex items-center gap-4">
           <span className="h-10 w-1 rounded-full bg-orange-500" />
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Popular Comparisons</h2>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Comparisons to try</h2>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">

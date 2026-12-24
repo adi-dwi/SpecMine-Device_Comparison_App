@@ -1,12 +1,12 @@
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import {
+  FiBookOpen,
   FiChevronRight,
   FiCpu,
   FiHeadphones,
-  FiHelpCircle,
   FiMonitor,
-  FiSettings,
+  FiSearch,
   FiSmartphone,
   FiTablet,
   FiTv,
@@ -30,9 +30,9 @@ const getSectionLinkClass = ({ isActive }) =>
     ? `${baseLinkClass} bg-sky-500/10 text-sky-700 shadow-sm ring-1 ring-sky-400/20 dark:bg-sky-400/10 dark:text-sky-200`
     : `${baseLinkClass} text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-slate-100`;
 
-const secondaryActions = [
-  { label: "Settings", icon: FiSettings },
-  { label: "Support", icon: FiHelpCircle },
+const helpLinks = [
+  { label: "Device finder", to: "/finder", icon: FiSearch },
+  { label: "Buying guides", to: "/guides", icon: FiBookOpen },
 ];
 
 const DeviceSectionSidebar = ({ activeSectionKey = "phones", title = "SpecMine", subtitle = "Device Navigator" }) => {
@@ -66,16 +66,17 @@ const DeviceSectionSidebar = ({ activeSectionKey = "phones", title = "SpecMine",
 
       <div className="mt-8 border-t border-slate-200 pt-5 dark:border-slate-800">
         <div className="space-y-2">
-          {secondaryActions.map(({ label, icon }) => (
-            <div
+          {helpLinks.map(({ label, to, icon }) => (
+            <Link
               key={label}
-              className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-500 dark:text-slate-400"
+              to={to}
+              className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-slate-100"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-100 dark:bg-slate-800">
                 {React.createElement(icon, { className: "text-lg" })}
               </span>
               <span>{label}</span>
-            </div>
+            </Link>
           ))}
         </div>
       </div>

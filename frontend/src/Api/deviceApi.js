@@ -39,4 +39,27 @@ const getDeviceBrands = async (category = "") => {
   return Array.isArray(brands) ? brands.filter((brand) => typeof brand === "string") : [];
 };
 
-export { getDeviceBrands, getDevicePage };
+const RANGE_PAGE_SIZE = 100;
+const RANGE_CACHE_MS = 5 * 60_000;
+const rangeCache = new Map();
+
+/** Every device matching the filters, across all pages. Kept briefly to avoid refetching. */
+const getDevicesInRange = (filters = {}) => {
+  const key = JSON.stringify(Object.entries(filters).sort());
+  const cached = rangeCache.get(key);
+  if (cached && Date.now() - cached.savedAt < RANGE_CACHE_MS) return cached.request;
+
+  const request = (async () => {
+    const loadPage = (page) => getDevicePage({ ...filters, sort: "price_asc", limit: RANGE_PAGE_SIZE, page });
+    const first = await loadPage(1);
+    const otherPages = Array.from({ length: Math.max(0, (first.meta.totalPages ?? 1) - 1) }, (_, index) => index + 2);
+    const rest = await Promise.all(otherPages.map(loadPage));
+    return [first, ...rest].flatMap(({ data }) => data);
+  })();
+
+  rangeCache.set(key, { request, savedAt: Date.now() });
+  request.catch(() => rangeCache.delete(key));
+  return request;
+};
+
+export { getDeviceBrands, getDevicePage, getDevicesInRange };
