@@ -10,6 +10,7 @@ import DeviceSectionSidebar from "../../components/Global-components/DeviceSecti
 import { useCompare } from "../compare/context/useCompare";
 import { getSectionMeta } from "./deviceSections";
 import { useListScroll } from "./useListScroll";
+import CategoryShortcuts from "./CategoryShortcuts";
 
 const BATCH_SIZE = 24;
 // The API returns at most 100 devices at a time, so earlier batches reload four at a time.
@@ -265,6 +266,15 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
               </p>
             )}
           </div>
+
+          {!searchTerm && (
+            <CategoryShortcuts
+              sectionKey={activeSection.key}
+              brands={availableBrands}
+              maxPrice={filters.maxPrice}
+              onPickMaxPrice={(maxPrice) => updateQuery({ minPrice: "", maxPrice })}
+            />
+          )}
 
           <div className="rounded-[24px] bg-sky-50/70 p-4 ring-1 ring-sky-100 dark:bg-slate-800/80 dark:ring-slate-700">
             <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">

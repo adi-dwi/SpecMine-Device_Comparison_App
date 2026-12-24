@@ -298,6 +298,9 @@ const Home = () => {
                 </Link>
               </li>
             ))}
+            <li>
+              <Link to="/brands" className="font-semibold text-sky-700 hover:text-sky-600 dark:text-sky-300 dark:hover:text-sky-200">All brands</Link>
+            </li>
           </ul>
         </div>
         <div className="border-t border-slate-200 pt-8 dark:border-slate-700 lg:border-l lg:border-t-0 lg:pl-8 lg:pt-0">

@@ -185,3 +185,39 @@ test("going back to a long list keeps the loaded devices and the place in it", a
   expect(await cards.first().locator("h3").innerText()).toBe(firstName);
   await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(200);
 });
+
+test("brand pages and comparisons help narrow down a choice", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  const expectNoSidewaysScroll = async () => {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  };
+
+  await page.goto("/devices");
+  await page.getByRole("button", { name: "Under Rs 20,000" }).click();
+  await expect(page).toHaveURL(/maxPrice=20000/);
+  await expectNoSidewaysScroll();
+
+  await page.goto("/brands");
+  await page.getByRole("link", { name: "Samsung", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Samsung" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Where to start" })).toBeVisible();
+  await page.getByRole("button", { name: "Tablets", exact: true }).click();
+  await expect(page).toHaveURL(/category=tablets/);
+  await expect(page.getByRole("heading", { name: "All tablets" })).toBeVisible();
+  await expect(page.locator("article h3").first()).toContainText("Tab");
+  await expectNoSidewaysScroll();
+
+  await page.goto("/brands/not-a-brand");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+
+  await page.goto("/compare");
+  await page.getByRole("button", { name: /Both around Rs 20,000/ }).click();
+  await expect(page).toHaveURL(/devices=/);
+  await expect(page.getByRole("heading", { name: "Which one suits you?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Pick the .+ for$/ })).toHaveCount(2);
+  await expect(page.getByRole("heading", { name: /^Close to the / })).toBeVisible();
+  await expectNoSidewaysScroll();
+  expect(pageErrors).toEqual([]);
+});

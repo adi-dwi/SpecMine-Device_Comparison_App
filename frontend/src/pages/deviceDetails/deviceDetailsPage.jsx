@@ -17,6 +17,7 @@ import DeviceCard from "../devices/DeviceCard";
 import { getDeviceById, getSimilarDevices } from "../../services/deviceServices";
 import { formatDeviceValue, formatSpecValue } from "../../utils/formatDeviceValue";
 import { recordRecentlyViewed } from "../../utils/recentlyViewed";
+import { getBrandPath } from "../../utils/brands";
 import { formatPrice, getDeviceName, isRecorded } from "../../utils/deviceSpecs";
 import { getTermForField } from "../../content/specTerms";
 import { usePageTitle } from "../../hooks/usePageTitle";
@@ -221,9 +222,14 @@ const DeviceDetailsPage = () => {
           <div className="grid gap-8 px-7 py-8 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:px-10 lg:py-10">
             <div className="space-y-6">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-sm font-bold uppercase tracking-[0.32em] text-sky-600 dark:text-sky-300">
-                  {device?.brand ?? 'Unknown Brand'}
-                </span>
+                {isRecorded(device.brand) && (
+                  <Link
+                    to={getBrandPath(device.brand, activeSectionKey)}
+                    className="text-sm font-bold uppercase tracking-[0.32em] text-sky-600 hover:underline hover:underline-offset-4 dark:text-sky-300"
+                  >
+                    {device.brand}
+                  </Link>
+                )}
                 <span
                   className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
                     device.available
