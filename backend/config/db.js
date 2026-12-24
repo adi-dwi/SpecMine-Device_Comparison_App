@@ -5,7 +5,7 @@ import { Pool } from "pg";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const defaultSeedFilePath = path.resolve(__dirname, "db.json");
+const defaultSeedFilePath = path.resolve(__dirname, "../data/db.json");
 const defaultDbConfig = {
   host: "localhost",
   port: 5432,
@@ -264,7 +264,9 @@ const replaceDevicesFromJson = async (seedFilePath = defaultSeedFilePath) => {
 
   try {
     await client.query("BEGIN");
-    await client.query("TRUNCATE TABLE devices");
+    // DELETE honors the devices -> favorites ON DELETE CASCADE constraint.
+    // TRUNCATE would fail after application initialization creates user_favorites.
+    await client.query("DELETE FROM devices");
 
     for (const device of devices) {
       await client.query(
