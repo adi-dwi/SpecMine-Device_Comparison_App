@@ -3,20 +3,21 @@ import { Link, useSearchParams } from "react-router-dom";
 import { FaArrowRight, FaArrowUp, FaExclamationTriangle, FaPlus } from "react-icons/fa";
 import CompareTable from "./CompareComponents/CompareTable";
 import { useCompare } from "./context/useCompare";
-import { getDevicePage } from "../../Api/deviceApi";
+import { searchDevices } from "../../Api/deviceApi";
 import SearchBar from "../../components/Global-components/SearchBar";
 import DeviceImage from "../../components/DeviceImage";
 import { getDeviceSectionKey, getSectionMeta } from "../devices/deviceSections";
 import { useAuth } from "../../context/useAuth";
 import { saveComparison } from "../../Api/libraryApi";
 import { getDeviceById } from "../../services/deviceServices";
+import { getDeviceName, uniqueModels } from "../../utils/deviceSpecs";
 import { getSharedComparisonAction, parseSharedComparisonIds } from "../../utils/comparisonLink";
 
 const buildPopularComparisons = (devices) => {
   const pairs = [];
   const groupedBySection = {};
 
-  for (const device of devices) {
+  for (const device of uniqueModels(devices)) {
     if (!device.image) continue;
     const sec = getDeviceSectionKey(device);
     if (!groupedBySection[sec]) groupedBySection[sec] = [];
@@ -32,7 +33,7 @@ const buildPopularComparisons = (devices) => {
   return pairs.slice(0, 6);
 };
 
-const getDeviceLabel = (device) => `${device?.brand || ""} ${device?.model || ""}`.trim();
+const getDeviceLabel = getDeviceName;
 
 const Compare = () => {
   const {
@@ -174,7 +175,7 @@ const Compare = () => {
     let cancelled = false;
     const loadDevices = async () => {
       try {
-        const { data } = await getDevicePage({
+        const { data } = await searchDevices({
           page: 1,
           limit: 100,
           category: activeSectionKey || "",
@@ -348,7 +349,7 @@ const Compare = () => {
         <div className="border-b border-slate-200/80 px-6 py-6 dark:border-slate-700">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Select Mobiles to Compare</h2>
+              <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Select devices to compare</h2>
               <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 {activeSectionLabel
                   ? `Currently comparing ${activeSectionLabel}. All devices must belong to the ${activeSectionLabel} category.`
@@ -501,7 +502,7 @@ const Compare = () => {
             <div className="mb-5 flex items-center gap-4">
               <span className="h-10 w-1 rounded-full bg-orange-500" />
               <h3 className="text-2xl font-bold text-slate-900 dark:text-slate-50">
-                Compare Suggested {activeSectionLabel || "Mobiles"}
+                Suggested {activeSectionLabel?.toLowerCase() || "devices"} to add
               </h3>
             </div>
 
@@ -516,9 +517,9 @@ const Compare = () => {
                   <div className="h-24 w-20 shrink-0">
                     <DeviceImage
                       src={device.image}
+                      sectionKey={getDeviceSectionKey(device)}
                       alt={getDeviceLabel(device)}
                       variant="compare"
-                      className="h-full"
                     />
                   </div>
                   <div className="min-w-0">
@@ -543,7 +544,7 @@ const Compare = () => {
       <section className="rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-[0_18px_60px_-45px_rgba(15,23,42,0.45)] dark:border-slate-700 dark:bg-slate-800/50">
         <div className="mb-5 flex items-center gap-4">
           <span className="h-10 w-1 rounded-full bg-orange-500" />
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Popular Comparisons</h2>
+          <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Comparisons to try</h2>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
@@ -561,9 +562,9 @@ const Compare = () => {
                 <div className="h-20 w-16 shrink-0">
                   <DeviceImage
                     src={leftDevice.image}
+                    sectionKey={getDeviceSectionKey(leftDevice)}
                     alt={getDeviceLabel(leftDevice)}
                     variant="compare"
-                    className="h-full"
                   />
                 </div>
                 <p className="text-xl font-semibold leading-snug text-slate-900 dark:text-slate-100">
@@ -579,9 +580,9 @@ const Compare = () => {
                 <div className="h-20 w-16 shrink-0">
                   <DeviceImage
                     src={rightDevice.image}
+                    sectionKey={getDeviceSectionKey(rightDevice)}
                     alt={getDeviceLabel(rightDevice)}
                     variant="compare"
-                    className="h-full"
                   />
                 </div>
                 <p className="text-xl font-semibold leading-snug text-slate-900 dark:text-slate-100">

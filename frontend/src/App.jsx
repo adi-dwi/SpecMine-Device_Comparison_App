@@ -16,6 +16,12 @@ import AuthPage from "./pages/auth/AuthPage";
 import ProfilePage from "./pages/auth/ProfilePage";
 import Dashboard from "./pages/Dashboard";
 import LibraryPage from "./pages/LibraryPage";
+import FinderPage from "./pages/finder/FinderPage";
+import GuidesPage from "./pages/guides/GuidesPage";
+import GuidePage from "./pages/guides/GuidePage";
+import SpecsPage from "./pages/guides/SpecsPage";
+import AboutPage from "./pages/AboutPage";
+import SearchPage from "./pages/SearchPage";
 
 const router = createBrowserRouter([
   {
@@ -75,6 +81,30 @@ const router = createBrowserRouter([
         {
           path: "/library",
           element: <LibraryPage />,
+        },
+        {
+          path: "/search",
+          element: <SearchPage />,
+        },
+        {
+          path: "/finder",
+          element: <FinderPage />,
+        },
+        {
+          path: "/guides",
+          element: <GuidesPage />,
+        },
+        {
+          path: "/guides/:slug",
+          element: <GuidePage />,
+        },
+        {
+          path: "/specs",
+          element: <SpecsPage />,
+        },
+        {
+          path: "/about",
+          element: <AboutPage />,
         },
         {
           path:"/devices/:id",

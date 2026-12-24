@@ -34,6 +34,8 @@ test("newer Snapdragon names rank above older mid-range chips", () => {
   assert.deepEqual(getBestIndices("Processor", ["Snapdragon 7s Gen 2", "Snapdragon 7 Gen 2"]), [1]);
   assert.deepEqual(getBestIndices("Processor", ["Snapdragon 8 Gen 1", "Qualcomm Snapdragon 8+ Gen 1"]), [1]);
   assert.deepEqual(getBestIndices("Processor", ["Snapdragon 6s 4G Gen 1", "Snapdragon 662"]), [0]);
+  assert.deepEqual(getBestIndices("Processor", ["MediaTek Helio A22", "Snapdragon 8 Gen 2"]), [1]);
+  assert.deepEqual(getBestIndices("Processor", ["A15 Bionic", "A17 Pro"]), [1]);
 });
 
 test("battery values in different units are not ranked", () => {

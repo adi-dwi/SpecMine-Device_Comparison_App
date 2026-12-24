@@ -2,6 +2,8 @@ import React from "react";
 import { useNavigate } from "react-router-dom";
 import DeviceImage from "../../components/DeviceImage";
 import { FiHeart } from "react-icons/fi";
+import { getDeviceSectionKey } from "./deviceSections";
+import { formatPrice, getDeviceName, isRecorded } from "../../utils/deviceSpecs";
 import { useAuth } from "../../context/useAuth";
 import { addFavorite } from "../../Api/libraryApi";
 
@@ -14,7 +16,8 @@ const DeviceCard = ({ device, isSelected, onToggleCompare, compareLabel = "Add t
     return null;
   }
 
-  const { id, brand, model, price, available } = device;
+  const { id, price, available } = device;
+  const quickSpecs = [device.ram, device.storage, device.battery].filter(isRecorded);
 
   return (
     <article
@@ -23,18 +26,21 @@ const DeviceCard = ({ device, isSelected, onToggleCompare, compareLabel = "Add t
     >
       <DeviceImage
         src={device.image}
-        alt={`${device?.brand ?? 'Unknown Brand'} ${device.model}`}
+        alt={getDeviceName(device)}
+        sectionKey={getDeviceSectionKey(device)}
         variant="card"
-        className="h-28"
       />
 
       <h3 className="mt-2 text-base font-semibold text-slate-900 dark:text-slate-50">
-        {brand} {model}
+        {getDeviceName(device)}
       </h3>
+      {quickSpecs.length > 0 && (
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">{quickSpecs.join(" · ")}</p>
+      )}
 
       <div className="mt-2 flex items-center justify-between">
         {price !== undefined ? (
-          <p className="text-sm text-slate-600 dark:text-slate-300">Rs {price}</p>
+          <p className="text-sm text-slate-600 dark:text-slate-300">{formatPrice(price)}</p>
         ) : (
           <span />
         )}

@@ -101,3 +101,87 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   );
   expect(unexpectedConsoleErrors).toEqual([]);
 });
+
+test("finder, guides, and device insights lead a buyer from needs to a comparison", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  const expectNoSidewaysScroll = async () => {
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(overflow).toBeLessThanOrEqual(0);
+  };
+
+  await page.goto("/");
+  await expectNoSidewaysScroll();
+  await page.getByRole("link", { name: /Battery that lasts/ }).click();
+  await expect(page).toHaveURL(/\/finder\?.*needs=battery/);
+  const results = page.locator("ol > li");
+  await expect(results).toHaveCount(10);
+
+  const batteries = (await results.locator("ul li").allInnerTexts()).map((text) => Number(text.replace(/[^0-9]/g, "")));
+  expect(batteries).toEqual([...batteries].sort((first, second) => second - first));
+
+  await page.getByRole("button", { name: "Small and easy to hold" }).click();
+  await expect(page).toHaveURL(/needs=battery%2Ccompact/);
+  await expectNoSidewaysScroll();
+
+  await results.nth(0).getByRole("button", { name: "Add to Compare" }).click();
+  await results.nth(1).getByRole("button", { name: "Add to Compare" }).click();
+  await expect(page.getByRole("link", { name: /Compare your 2 picks/ })).toBeVisible();
+
+  await results.first().getByRole("link").click();
+  await expect(page.getByRole("heading", { name: "How it compares at this price" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Check before you buy" })).toBeVisible();
+  await expectNoSidewaysScroll();
+
+  await page.getByRole("link", { name: "How to choose a phone" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "How to choose a phone" })).toBeVisible();
+  await page.getByRole("link", { name: "Battery capacity" }).click();
+  await expect(page).toHaveURL(/\/specs#battery$/);
+  await expect(page.locator("#battery")).toBeInViewport();
+  await expectNoSidewaysScroll();
+
+  await page.goto("/guides/not-a-guide");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  expect(pageErrors).toEqual([]);
+});
+
+test("search covers every category and accepts full names", async ({ page }) => {
+  await page.goto("/");
+  const search = page.getByRole("textbox", { name: "Search by brand or model" });
+  await search.fill("MacBook");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/\/search\?q=MacBook/);
+  await expect(page.getByRole("heading", { name: "Laptops" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /MacBook Air/ })).toBeVisible();
+
+  await search.fill("iPad");
+  await search.press("Enter");
+  await expect(page.getByRole("heading", { name: "Tablets" })).toBeVisible();
+
+  await page.goto("/");
+  await search.fill("Samsung Galaxy S24");
+  await page.getByRole("button", { name: "Samsung Galaxy S24", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Galaxy S24", exact: true })).toBeVisible();
+
+  await page.goto("/search?q=Apple%20iPhone%2011");
+  await expect(page.getByRole("status")).toContainText('results for "Apple iPhone 11"');
+});
+
+test("going back to a long list keeps the loaded devices and the place in it", async ({ page }) => {
+  await page.goto("/devices?page=4");
+  const cards = page.locator("article");
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(96);
+  const names = await cards.locator("h3").allInnerTexts();
+  const firstName = names[0];
+
+  await cards.nth(60).scrollIntoViewIfNeeded();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(1000);
+  const before = await page.evaluate(() => window.scrollY);
+  await cards.nth(60).locator("h3").click();
+  await expect(page).toHaveURL(/\/devices\/[^?]+$/);
+  await page.goBack();
+
+  await expect.poll(() => cards.count()).toBeGreaterThanOrEqual(96);
+  expect(await cards.first().locator("h3").innerText()).toBe(firstName);
+  await expect.poll(async () => Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(200);
+});
