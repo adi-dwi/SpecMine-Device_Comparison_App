@@ -8,6 +8,15 @@ test.beforeAll(async () => {
   if (!response.ok) throw new Error(`Local SpecMine API health check returned ${response.status}`);
 });
 
+// The API allows 120 device requests a minute, and one test can use up to 60 of them.
+test.beforeEach(async ({}, testInfo) => {
+  const { headers } = await fetch(`${apiURL}/api/devices?limit=1`);
+  if (Number(headers.get("ratelimit-remaining")) >= 60) return;
+  const waitMs = Math.max(0, Number(headers.get("ratelimit-reset")) * 1000 - Date.now()) + 500;
+  testInfo.setTimeout(testInfo.timeout + waitMs);
+  await new Promise((resolve) => setTimeout(resolve, waitMs));
+});
+
 test("real API session, catalog, library, share URL, responsive layout, and accessible controls", async ({ page, request }, testInfo) => {
   const pageErrors = [];
   const consoleErrors = [];
@@ -21,10 +30,16 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   // Leaving a page cancels its open requests, which would count as API failures below.
   const pendingApiRequests = new Set();
   page.on("request", (requestEvent) => {
-    if (new URL(requestEvent.url()).origin === apiOrigin) pendingApiRequests.add(requestEvent);
+    if (new URL(requestEvent.url()).origin !== apiOrigin) return;
+    pendingApiRequests.add(requestEvent);
+    lastApiActivity = Date.now();
   });
-  page.on("requestfinished", (requestEvent) => pendingApiRequests.delete(requestEvent));
-  const waitForApi = () => expect.poll(() => pendingApiRequests.size).toBe(0);
+  page.on("requestfinished", (requestEvent) => {
+    if (pendingApiRequests.delete(requestEvent)) lastApiActivity = Date.now();
+  });
+  // Requests start just after a page appears, so it has to stay quiet for a moment too.
+  let lastApiActivity = Date.now();
+  const waitForApi = () => expect.poll(() => pendingApiRequests.size === 0 && Date.now() - lastApiActivity > 400).toBe(true);
   page.on("requestfailed", (requestEvent) => {
     pendingApiRequests.delete(requestEvent);
     const failure = { url: requestEvent.url(), error: requestEvent.failure()?.errorText };
@@ -236,4 +251,22 @@ test("brand pages and comparisons help narrow down a choice", async ({ page }) =
   await expect(page.getByRole("heading", { name: /^Close to the / })).toBeVisible();
   await expectNoSidewaysScroll();
   expect(pageErrors).toEqual([]);
+});
+
+test("ranking by speed says which phones it covers", async ({ page }) => {
+  await page.goto("/finder?category=phones&budget=50000&needs=speed");
+  await expect(page.getByText(/Speed covers only \d+ phones: those launched in 2023 or later/)).toContainText("left out");
+  const results = page.locator("ol > li");
+  await expect(results.first()).toContainText("High-end chip:");
+  const prices = await results.locator("p", { hasText: /^Rs / }).allInnerTexts();
+  expect(prices.length).toBeGreaterThan(0);
+  for (const price of prices) expect(Number(price.replace(/[^0-9]/g, ""))).toBeLessThanOrEqual(30000);
+
+  await page.getByText("See the phones it covers").click();
+  await expect(page.getByText(/POCO X6 Pro, POCO X7/)).toBeVisible();
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+
+  await page.getByRole("button", { name: "Tablet", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Fast for apps and games" })).toHaveCount(0);
 });
