@@ -5,7 +5,7 @@ import { FiHeart } from "react-icons/fi";
 import { useAuth } from "../../context/useAuth";
 import { addFavorite } from "../../Api/libraryApi";
 
-const DeviceCard = ({ device, isSelected, onToggleCompare }) => {
+const DeviceCard = ({ device, isSelected, onToggleCompare, compareLabel = "Add to Compare" }) => {
   const navigate = useNavigate();
   const { isAuthenticated } = useAuth();
   const [saved, setSaved] = React.useState(false);
@@ -60,7 +60,7 @@ const DeviceCard = ({ device, isSelected, onToggleCompare }) => {
             : "bg-sky-500/10 text-sky-600 hover:bg-sky-500/20 dark:text-sky-300"
         }`}
       >
-        {isSelected ? "Remove from Compare" : "Add to Compare"}
+        {isSelected ? "Remove from Compare" : compareLabel}
       </button>
       {isAuthenticated && (
         <button

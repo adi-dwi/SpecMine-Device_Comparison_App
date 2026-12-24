@@ -9,6 +9,8 @@ SpecMine is a modern, full-stack web application that lets users intelligently s
 - **Advanced Device Search:** Quickly locate specific devices by brand name, model number, or product category using an interactive search bar with live autocomplete suggestions.
 - **Multi-Category Browsing:** Seamlessly navigate through six categories — Smartphones, Laptops, Tablets, Earbuds, Headphones, and Televisions — each with dedicated pages and sidebar navigation.
 - **Side-by-Side Comparisons:** Compare up to three devices simultaneously with a detailed spec table that highlights the "best value" for each specification (e.g., highest RAM, lowest price) using a custom heuristic scoring engine.
+- **Differences Only:** Hide matching rows in a comparison, and see how many specs each device leads.
+- **Similar Devices:** Device pages list the closest matches by price, screen size, RAM, and launch year.
 - **Shareable Comparisons:** Share a comparison URL that restores up to three devices and handles unavailable catalog entries gracefully.
 - **Recently Viewed:** Revisit the eight most recent device details on the same browser, stored as a versioned list of IDs.
 - **Detailed Specifications:** Access structured data for every device, covering processor/chipset, RAM/storage, display, battery, camera, connectivity, and more.
@@ -126,9 +128,10 @@ See [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) for request parameters, va
 |---|---|---|---|
 | GET | `/` | No | HTML landing page |
 | GET | `/api/health` | No | Health check → `{ status: "ok" }` |
-| GET | `/api/devices` | No | Paginated catalog with data/meta; supports page, limit, q, brand, category, availability, maxPrice, minRam, and sort (`relevance`, `price_asc`, `price_desc`, `ram_desc`, `year_desc`) |
+| GET | `/api/devices` | No | Paginated catalog with data/meta; supports page, limit, q, brand, category, availability, minPrice, maxPrice, minRam, minStorage, minBattery, minYear, and sort (`relevance`, `price_asc`, `price_desc`, `ram_desc`, `year_desc`) |
 | GET | `/api/devices/brands?category=phones` | No | Brand options for a device category |
 | GET | `/api/devices/:id` | No | One device with a data envelope |
+| GET | `/api/devices/:id/similar` | No | Up to four close matches in the same category |
 | POST | `/api/auth/register` | No | Register; legacy clients receive a token, cookie-mode clients receive an HttpOnly session cookie |
 | POST | `/api/auth/login` | No | Login; legacy clients receive a token, cookie-mode clients receive an HttpOnly session cookie |
 | GET | `/api/auth/me` | Yes (Cookie or Bearer) | Current user with a data envelope |

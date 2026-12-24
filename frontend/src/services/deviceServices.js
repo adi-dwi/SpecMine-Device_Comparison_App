@@ -12,6 +12,13 @@ export const getAllDevices = async () => {
   return sanitizeDevices(Array.isArray(payload) ? payload : payload?.data);
 };
 
+export const getSimilarDevices = async (id) => {
+  const res = await fetch(getApiUrl(`/api/devices/${id}/similar`));
+  if (!res.ok) throw new Error(`Similar devices request failed with status ${res.status}`);
+  const payload = await res.json();
+  return sanitizeDevices(payload?.data);
+};
+
 export const getDeviceById = async (id) => {
   const res = await fetch(getApiUrl(`/api/devices/${id}`));
   if (res.status === 404) return null;

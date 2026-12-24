@@ -13,7 +13,8 @@ import Spinner from "../../components/Global-components/Spinner";
 import DeviceSectionSidebar from "../../components/Global-components/DeviceSectionSidebar";
 import { useCompare } from "../compare/context/useCompare";
 import { getDeviceSectionKey } from "../devices/deviceSections";
-import { getDeviceById } from "../../services/deviceServices";
+import DeviceCard from "../devices/DeviceCard";
+import { getDeviceById, getSimilarDevices } from "../../services/deviceServices";
 import { formatDeviceValue, formatSpecValue } from "../../utils/formatDeviceValue";
 import { recordRecentlyViewed } from "../../utils/recentlyViewed";
 
@@ -88,9 +89,10 @@ const SPEC_GROUPS = [
 const DeviceDetailsPage = () => {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { selectedDevices, toggleCompare } = useCompare();
+  const { selectedDevices, toggleCompare, setComparedDevices } = useCompare();
 
   const [device, setDevice] = useState(null);
+  const [similarDevices, setSimilarDevices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [retryCount, setRetryCount] = useState(0);
@@ -122,6 +124,15 @@ const DeviceDetailsPage = () => {
       isCurrentRequest = false;
     };
   }, [id, retryCount]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setSimilarDevices([]);
+    getSimilarDevices(id)
+      .then((devices) => { if (!cancelled) setSimilarDevices(devices); })
+      .catch((error) => console.error("Failed to fetch similar devices", error.message));
+    return () => { cancelled = true; };
+  }, [id]);
 
   const isSelectedForCompare = selectedDevices.some((item) => item.id === device?.id);
   const canSelectMore = selectedDevices.length < 3 || isSelectedForCompare;
@@ -339,6 +350,30 @@ const DeviceDetailsPage = () => {
             })}
           </div>
         </section>
+
+        {similarDevices.length > 0 && (
+          <section aria-labelledby="similar-devices-heading">
+            <h2 id="similar-devices-heading" className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-50">
+              Similar Devices
+            </h2>
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+              Closest matches by price, screen size, RAM, and launch year.
+            </p>
+            <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              {similarDevices.map((similar) => (
+                <DeviceCard
+                  key={similar.id}
+                  device={similar}
+                  compareLabel="Compare with this"
+                  onToggleCompare={(picked) => {
+                    setComparedDevices([device, picked]);
+                    navigate("/compare");
+                  }}
+                />
+              ))}
+            </div>
+          </section>
+        )}
 
         <section className="rounded-[34px] border border-slate-200/80 bg-white p-6 shadow-[0_18px_60px_-45px_rgba(15,23,42,0.35)] dark:border-slate-700 dark:bg-slate-900/70 md:p-8">
           <h2 className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-50">

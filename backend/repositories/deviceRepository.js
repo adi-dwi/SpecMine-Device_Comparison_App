@@ -1,6 +1,6 @@
 import { query } from "../config/db.js";
 import { normalizeDevice } from "../utils/normalizeDevice.js";
-import { buildDeviceBrandsQuery, buildDeviceCatalogQuery } from "./deviceQuery.js";
+import { buildDeviceBrandsQuery, buildDeviceCatalogQuery, buildSimilarDevicesQuery } from "./deviceQuery.js";
 
 const buildDeviceFromRow = (row) => {
   const { payload, ...rowFields } = row;
@@ -61,6 +61,18 @@ const getDeviceById = async (id) => {
   return rows[0] ? buildDeviceFromRow(rows[0]) : null;
 };
 
+const getSimilarDevices = async (device, limit) => {
+  const { sql, params } = buildSimilarDevicesQuery(device, limit);
+  const { rows } = await query(sql, params);
+  return rows
+    .map((row) => {
+      const deviceRow = { ...row };
+      delete deviceRow.match_score;
+      return buildDeviceFromRow(deviceRow);
+    })
+    .filter((item) => item !== null);
+};
+
 const getDevicesByIds = async (ids) => {
   if (!Array.isArray(ids) || ids.length === 0) return [];
   const { rows } = await query(
@@ -70,4 +82,4 @@ const getDevicesByIds = async (ids) => {
   return rows.map(buildDeviceFromRow).filter((device) => device !== null);
 };
 
-export { getAllDevices, getDeviceById, getDeviceBrands, getDeviceCatalog, getDevicesByIds };
+export { getAllDevices, getDeviceById, getDeviceBrands, getDeviceCatalog, getDevicesByIds, getSimilarDevices };
