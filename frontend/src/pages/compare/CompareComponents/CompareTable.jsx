@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useMemo, useState } from "react";
 import { FiAlertCircle } from "react-icons/fi";
 import { useCompare } from "../context/useCompare";
+import { getSpecLeads, isSameAcrossDevices } from "../CompareLogic/compareSummary";
 import { useCompareSpecs } from "../CompareLogic/useCompareSpecs";
 import { getDeviceSectionKey, getSectionMeta } from "../../devices/deviceSections";
 import CompareHeader from "./CompareHeader";
@@ -9,6 +10,12 @@ import CompareRow from "./CompareRow";
 const CompareTable = () => {
   const { selectedDevices } = useCompare();
   const specs = useCompareSpecs(selectedDevices);
+  const [differencesOnly, setDifferencesOnly] = useState(false);
+  const leads = useMemo(() => getSpecLeads(selectedDevices, specs), [selectedDevices, specs]);
+  const differingSpecs = useMemo(
+    () => specs.filter((spec) => !isSameAcrossDevices(selectedDevices, spec)),
+    [selectedDevices, specs]
+  );
 
   if (selectedDevices.length < 2) {
     const isSingle = selectedDevices.length === 1;
@@ -37,22 +44,43 @@ const CompareTable = () => {
   }
 
   const gridTemplate = {
-    gridTemplateColumns: `200px repeat(${selectedDevices.length}, minmax(0, 1fr))`,
+    gridTemplateColumns: `clamp(136px, 20vw, 200px) repeat(${selectedDevices.length}, minmax(130px, 1fr))`,
   };
+  const visibleSpecs = differencesOnly ? differingSpecs : specs;
+  const matchingCount = specs.length - differingSpecs.length;
 
   return (
-    <section className="overflow-x-auto">
-      <div className="overflow-hidden rounded-2xl border border-slate-300 dark:border-slate-700">
-        <CompareHeader devices={selectedDevices} gridTemplate={gridTemplate} />
-
-        {specs.map((spec) => (
-          <CompareRow
-            key={spec}
-            spec={spec}
-            devices={selectedDevices}
-            gridTemplate={gridTemplate}
+    <section className="space-y-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
+          <input
+            type="checkbox"
+            checked={differencesOnly}
+            onChange={(event) => setDifferencesOnly(event.target.checked)}
+            className="h-4 w-4 accent-sky-500"
           />
-        ))}
+          Show differences only
+        </label>
+        {differencesOnly && (
+          <p role="status" className="text-sm text-slate-500 dark:text-slate-400">
+            {matchingCount} matching {matchingCount === 1 ? "row" : "rows"} hidden
+          </p>
+        )}
+      </div>
+
+      <div className="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-700">
+        <div style={{ minWidth: `${136 + selectedDevices.length * 130}px` }}>
+          <CompareHeader devices={selectedDevices} leads={leads} gridTemplate={gridTemplate} />
+
+          {visibleSpecs.map((spec) => (
+            <CompareRow
+              key={spec}
+              spec={spec}
+              devices={selectedDevices}
+              gridTemplate={gridTemplate}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

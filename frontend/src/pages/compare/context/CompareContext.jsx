@@ -1,10 +1,35 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { CompareContext } from "./CompareContextObject";
 import { getDeviceSectionKey, getSectionMeta } from "../../devices/deviceSections";
+import { getDeviceById } from "../../../services/deviceServices";
+import { getSavedCompareIds, saveCompareIds } from "../../../utils/compareSelection";
 
 export const CompareProvider = ({ children }) => {
   const [selectedDevices, setSelectedDevices] = useState([]);
   const [compareError, setCompareError] = useState(null);
+
+  // True once this visit has picks of its own, so saved ones no longer apply.
+  const hasOwnPicksRef = useRef(false);
+
+  useEffect(() => {
+    if (selectedDevices.length > 0) hasOwnPicksRef.current = true;
+    if (hasOwnPicksRef.current) saveCompareIds(selectedDevices.map((device) => device.id));
+  }, [selectedDevices]);
+
+  useEffect(() => {
+    // A shared comparison link decides the selection itself.
+    if (new URLSearchParams(window.location.search).has("devices")) return undefined;
+    const ids = getSavedCompareIds();
+    if (ids.length === 0) return undefined;
+
+    let cancelled = false;
+    Promise.all(ids.map((id) => getDeviceById(id)))
+      .then((devices) => {
+        if (!cancelled && !hasOwnPicksRef.current) setSelectedDevices(devices.filter(Boolean));
+      })
+      .catch((error) => console.error("Failed to restore compared devices", error.message));
+    return () => { cancelled = true; };
+  }, []);
 
   const showError = useCallback((msg) => {
     setCompareError(msg);

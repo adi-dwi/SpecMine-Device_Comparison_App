@@ -26,6 +26,23 @@ const parseStorageToGb = (value) => {
   return num;
 };
 
+// Newer Snapdragon chips are named "8 Gen 2" or "8 Elite" instead of "888".
+// Map them onto the older three-digit scale so the two can be ranked together.
+const SNAPDRAGON_TIER_BASE = { 8: 900, 7: 780, 6: 700, 4: 480 };
+
+const getSnapdragonModel = (lower) => {
+  const elite = lower.match(/snapdragon\s*(\d)\s*elite/);
+  if (elite) return SNAPDRAGON_TIER_BASE[elite[1]] + 60;
+
+  const gen = lower.match(/snapdragon\s*(\d)\s*(s|\+|plus)?\s*(?:[45]g\s*)?gen\s*(\d+)/);
+  if (gen && SNAPDRAGON_TIER_BASE[gen[1]]) {
+    const variant = gen[2] === "s" ? -5 : gen[2] ? 5 : 0;
+    return SNAPDRAGON_TIER_BASE[gen[1]] + Number(gen[3]) * 10 + variant;
+  }
+
+  return Number((lower.match(/snapdragon\s*(\d+)/) || [])[1] || 0);
+};
+
 const parseProcessorScore = (value) => {
   if (typeof value !== "string") return null;
 
@@ -39,9 +56,7 @@ const parseProcessorScore = (value) => {
   }
 
   if (lower.includes("snapdragon")) {
-    const classNum = Number((lower.match(/snapdragon\s*(\d+)/) || [])[1] || 0);
-    const genNum = Number((lower.match(/gen\s*(\d+)/) || [])[1] || 0);
-    return 40000 + classNum * 100 + genNum * 10 + maxNumber;
+    return 40000 + getSnapdragonModel(lower);
   }
 
   if (lower.includes("dimensity")) {
@@ -75,6 +90,10 @@ export const parseComparableValue = (spec, value) => {
     case "Battery":
     case "RefreshRate":
     case "Camera":
+    case "FrontCamera":
+    case "BackCamera":
+    case "Weight":
+    case "LaunchYear":
     case "Charging":
     case "Display":
     case "RAM":

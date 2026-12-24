@@ -7,7 +7,7 @@ const CompareRow = ({ spec, devices, gridTemplate }) => {
   const values = devices.map((device) => getSpecValue(device, spec));
 
   const bestIndices = getBestIndices(spec, values);
-  const specLabel = spec.replace(/([A-Z])/g, " $1").trim();
+  const specLabel = spec.replace(/([a-z])([A-Z])/g, "$1 $2");
 
   return (
     <div className="grid border-b border-slate-300 dark:border-slate-700" style={gridTemplate}>
