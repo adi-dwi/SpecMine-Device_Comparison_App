@@ -1762,7 +1762,7 @@
     },
     {
       "id": "phone-81",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Air 10.9-inch",
       "price": 54900,
@@ -1784,7 +1784,7 @@
     },
     {
       "id": "phone-82",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Air 10.9-inch",
       "price": 64900,
@@ -1806,7 +1806,7 @@
     },
     {
       "id": "phone-83",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad 10.2-inch",
       "price": 29900,
@@ -1828,7 +1828,7 @@
     },
     {
       "id": "phone-84",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad 10.2-inch",
       "price": 39900,
@@ -1850,7 +1850,7 @@
     },
     {
       "id": "phone-85",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Mini 7.9-inch",
       "price": 39900,
@@ -1872,7 +1872,7 @@
     },
     {
       "id": "phone-86",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Mini 7.9-inch",
       "price": 49900,
@@ -1894,7 +1894,7 @@
     },
     {
       "id": "phone-87",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Pro 11-inch",
       "price": 71900,
@@ -1916,7 +1916,7 @@
     },
     {
       "id": "phone-88",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Pro 11-inch",
       "price": 89900,
@@ -1938,7 +1938,7 @@
     },
     {
       "id": "phone-89",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Pro 11-inch",
       "price": 109900,
@@ -1960,7 +1960,7 @@
     },
     {
       "id": "phone-90",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Pro 12.9-inch",
       "price": 94900,
@@ -1982,7 +1982,7 @@
     },
     {
       "id": "phone-91",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Pro 12.9-inch",
       "price": 109900,
@@ -2004,7 +2004,7 @@
     },
     {
       "id": "phone-92",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Pro 12.9-inch",
       "price": 119900,
@@ -2026,7 +2026,7 @@
     },
     {
       "id": "phone-93",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Pro 13-inch",
       "price": 119900,
@@ -2048,7 +2048,7 @@
     },
     {
       "id": "phone-94",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Pro 13-inch",
       "price": 139900,
@@ -2070,7 +2070,7 @@
     },
     {
       "id": "phone-95",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Pro 13-inch",
       "price": 159900,
@@ -2092,7 +2092,7 @@
     },
     {
       "id": "phone-96",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Pro 13-inch",
       "price": 179900,
@@ -2114,7 +2114,7 @@
     },
     {
       "id": "phone-97",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Apple",
       "model": "iPad Pro 13-inch",
       "price": 199900,
@@ -3654,7 +3654,7 @@
     },
     {
       "id": "phone-167",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab S9 Ultra",
       "price": 114999,
@@ -3676,7 +3676,7 @@
     },
     {
       "id": "phone-168",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab S9+",
       "price": 99999,
@@ -3698,7 +3698,7 @@
     },
     {
       "id": "phone-169",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab S9",
       "price": 85999,
@@ -3720,7 +3720,7 @@
     },
     {
       "id": "phone-170",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab S9 FE",
       "price": 49999,
@@ -3742,7 +3742,7 @@
     },
     {
       "id": "phone-171",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab S8 Ultra",
       "price": 109999,
@@ -3764,7 +3764,7 @@
     },
     {
       "id": "phone-172",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab S8+",
       "price": 94999,
@@ -3786,7 +3786,7 @@
     },
     {
       "id": "phone-173",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab S8",
       "price": 74999,
@@ -3808,7 +3808,7 @@
     },
     {
       "id": "phone-174",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab A9+",
       "price": 22999,
@@ -3830,7 +3830,7 @@
     },
     {
       "id": "phone-175",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab A9",
       "price": 16999,
@@ -3852,7 +3852,7 @@
     },
     {
       "id": "phone-176",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab A8",
       "price": 17999,
@@ -3874,7 +3874,7 @@
     },
     {
       "id": "phone-177",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab A7 Lite",
       "price": 11999,
@@ -3896,7 +3896,7 @@
     },
     {
       "id": "phone-178",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab Active 5",
       "price": 54999,
@@ -3918,7 +3918,7 @@
     },
     {
       "id": "phone-179",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab Active 4 Pro",
       "price": 64999,
@@ -3940,7 +3940,7 @@
     },
     {
       "id": "phone-180",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab Active 3",
       "price": 44999,
@@ -3962,7 +3962,7 @@
     },
     {
       "id": "phone-181",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab E 10.1",
       "price": 9999,
@@ -3984,7 +3984,7 @@
     },
     {
       "id": "phone-182",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Samsung",
       "model": "Galaxy Tab E 8.0",
       "price": 8499,
@@ -5106,7 +5106,7 @@
     },
     {
       "id": "phone-233",
-      "category": "phones",
+      "category": "tablets",
       "brand": "OnePlus",
       "model": "OnePlus Pad",
       "price": 39999,
@@ -5128,7 +5128,7 @@
     },
     {
       "id": "phone-234",
-      "category": "phones",
+      "category": "tablets",
       "brand": "OnePlus",
       "model": "OnePlus Pad 2",
       "price": 44999,
@@ -5150,7 +5150,7 @@
     },
     {
       "id": "phone-235",
-      "category": "phones",
+      "category": "tablets",
       "brand": "OnePlus",
       "model": "OnePlus Pad Pro",
       "price": 69999,
@@ -6932,7 +6932,7 @@
     },
     {
       "id": "phone-316",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Vivo",
       "model": "Pad",
       "price": 34999,
@@ -6954,7 +6954,7 @@
     },
     {
       "id": "phone-317",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Vivo",
       "model": "Pad 2",
       "price": 39999,
@@ -6976,7 +6976,7 @@
     },
     {
       "id": "phone-318",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Vivo",
       "model": "Pad Air",
       "price": 31999,
@@ -6998,7 +6998,7 @@
     },
     {
       "id": "phone-319",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Vivo",
       "model": "Pad 3",
       "price": 34999,
@@ -7020,7 +7020,7 @@
     },
     {
       "id": "phone-320",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Vivo",
       "model": "Pad 3 Pro",
       "price": 45999,
@@ -7042,7 +7042,7 @@
     },
     {
       "id": "phone-321",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Vivo",
       "model": "Pad 4 Pro",
       "price": 49999,
@@ -7064,7 +7064,7 @@
     },
     {
       "id": "phone-322",
-      "category": "phones",
+      "category": "tablets",
       "brand": "iQOO",
       "model": "Pad",
       "price": 37999,
@@ -7086,7 +7086,7 @@
     },
     {
       "id": "phone-323",
-      "category": "phones",
+      "category": "tablets",
       "brand": "iQOO",
       "model": "Pad 2",
       "price": 43999,
@@ -7108,7 +7108,7 @@
     },
     {
       "id": "phone-324",
-      "category": "phones",
+      "category": "tablets",
       "brand": "iQOO",
       "model": "Pad 2 Pro",
       "price": 49999,
@@ -7878,7 +7878,7 @@
     },
     {
       "id": "phone-359",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Oppo",
       "model": "Pad 3",
       "price": 54999,
@@ -7900,7 +7900,7 @@
     },
     {
       "id": "phone-360",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Oppo",
       "model": "Pad 3",
       "price": 59999,
@@ -7922,7 +7922,7 @@
     },
     {
       "id": "phone-361",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Oppo",
       "model": "Pad 3 Pro",
       "price": 64999,
@@ -7944,7 +7944,7 @@
     },
     {
       "id": "phone-362",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Oppo",
       "model": "Pad 3 Pro",
       "price": 69999,
@@ -7966,7 +7966,7 @@
     },
     {
       "id": "phone-363",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Oppo",
       "model": "Pad Neo",
       "price": 44999,
@@ -7988,7 +7988,7 @@
     },
     {
       "id": "phone-364",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Oppo",
       "model": "Pad Neo",
       "price": 49999,
@@ -11178,7 +11178,7 @@
     },
     {
       "id": "phone-509",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad",
       "price": 19999,
@@ -11200,7 +11200,7 @@
     },
     {
       "id": "phone-510",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad",
       "price": 22999,
@@ -11222,7 +11222,7 @@
     },
     {
       "id": "phone-511",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad 2",
       "price": 27999,
@@ -11244,7 +11244,7 @@
     },
     {
       "id": "phone-512",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad 2",
       "price": 31999,
@@ -11266,7 +11266,7 @@
     },
     {
       "id": "phone-513",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad 2 Lite",
       "price": 18999,
@@ -11288,7 +11288,7 @@
     },
     {
       "id": "phone-514",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad 2 Lite",
       "price": 20999,
@@ -11310,7 +11310,7 @@
     },
     {
       "id": "phone-515",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad X",
       "price": 29999,
@@ -11332,7 +11332,7 @@
     },
     {
       "id": "phone-516",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad X",
       "price": 33999,
@@ -11354,7 +11354,7 @@
     },
     {
       "id": "phone-517",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad Mini",
       "price": 15999,
@@ -11376,7 +11376,7 @@
     },
     {
       "id": "phone-518",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad Mini",
       "price": 17999,
@@ -11398,7 +11398,7 @@
     },
     {
       "id": "phone-519",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad Slim",
       "price": 19499,
@@ -11420,7 +11420,7 @@
     },
     {
       "id": "phone-520",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "Pad Slim",
       "price": 21999,
@@ -11442,7 +11442,7 @@
     },
     {
       "id": "phone-521",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "TechLife Pad Neo",
       "price": 20999,
@@ -11464,7 +11464,7 @@
     },
     {
       "id": "phone-522",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Realme",
       "model": "TechLife Pad Neo",
       "price": 22999,
@@ -15072,7 +15072,7 @@
     },
     {
       "id": "phone-686",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Nokia",
       "model": "T21",
       "price": 17999,
@@ -15094,7 +15094,7 @@
     },
     {
       "id": "phone-687",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Huawei",
       "model": "MatePad Pro 12.2",
       "price": 49990,
@@ -15116,7 +15116,7 @@
     },
     {
       "id": "phone-688",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Huawei",
       "model": "MatePad Pro 13.2",
       "price": 58590,
@@ -15622,7 +15622,7 @@
     },
     {
       "id": "phone-711",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Tecno",
       "model": "Megapad 11",
       "price": 29999,
@@ -15666,7 +15666,7 @@
     },
     {
       "id": "phone-713",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Tecno",
       "model": "Megapad",
       "price": 24999,
@@ -16458,7 +16458,7 @@
     },
     {
       "id": "phone-749",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Infinix",
       "model": "Xpad",
       "price": 21999,
@@ -16480,7 +16480,7 @@
     },
     {
       "id": "phone-750",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Infinix",
       "model": "Xpad 5G",
       "price": 29999,
@@ -16502,7 +16502,7 @@
     },
     {
       "id": "phone-751",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Infinix",
       "model": "Xpad Lite",
       "price": 14999,
@@ -16524,7 +16524,7 @@
     },
     {
       "id": "phone-752",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Infinix",
       "model": "Xpad Pro",
       "price": 39999,
@@ -19142,7 +19142,7 @@
     },
     {
       "id": "phone-871",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad 6",
       "price": 17999,
@@ -19164,7 +19164,7 @@
     },
     {
       "id": "phone-872",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad X6",
       "price": 14999,
@@ -19186,7 +19186,7 @@
     },
     {
       "id": "phone-873",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad 7",
       "price": 19999,
@@ -19208,7 +19208,7 @@
     },
     {
       "id": "phone-874",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Tablet V7",
       "price": 34999,
@@ -19230,7 +19230,7 @@
     },
     {
       "id": "phone-875",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Tablet V7 Pro",
       "price": 44999,
@@ -19252,7 +19252,7 @@
     },
     {
       "id": "phone-876",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad 8",
       "price": 24999,
@@ -19274,7 +19274,7 @@
     },
     {
       "id": "phone-877",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad X8",
       "price": 16999,
@@ -19296,7 +19296,7 @@
     },
     {
       "id": "phone-878",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad X8 Lite",
       "price": 12999,
@@ -19318,7 +19318,7 @@
     },
     {
       "id": "phone-879",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad V8",
       "price": 39999,
@@ -19340,7 +19340,7 @@
     },
     {
       "id": "phone-880",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad V8 Pro",
       "price": 54999,
@@ -19362,7 +19362,7 @@
     },
     {
       "id": "phone-881",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad 9",
       "price": 34999,
@@ -19384,7 +19384,7 @@
     },
     {
       "id": "phone-882",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad 9 Pro",
       "price": 44999,
@@ -19406,7 +19406,7 @@
     },
     {
       "id": "phone-883",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad X9",
       "price": 22999,
@@ -19428,7 +19428,7 @@
     },
     {
       "id": "phone-884",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad X8 Pro",
       "price": 16999,
@@ -19450,7 +19450,7 @@
     },
     {
       "id": "phone-885",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "MagicPad 13",
       "price": 64999,
@@ -19472,7 +19472,7 @@
     },
     {
       "id": "phone-886",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "MagicPad 2",
       "price": 74999,
@@ -19494,7 +19494,7 @@
     },
     {
       "id": "phone-887",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad X8a",
       "price": 12999,
@@ -19516,7 +19516,7 @@
     },
     {
       "id": "phone-888",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad X8a Kids Edition",
       "price": 10999,
@@ -19538,7 +19538,7 @@
     },
     {
       "id": "phone-889",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad X9 Pro",
       "price": 29999,
@@ -19560,7 +19560,7 @@
     },
     {
       "id": "phone-890",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad V9",
       "price": 54999,
@@ -19582,7 +19582,7 @@
     },
     {
       "id": "phone-891",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad GT Pro",
       "price": 84999,
@@ -19604,7 +19604,7 @@
     },
     {
       "id": "phone-892",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad X10",
       "price": 29999,
@@ -19626,7 +19626,7 @@
     },
     {
       "id": "phone-893",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad X10 Pro",
       "price": 39999,
@@ -19648,7 +19648,7 @@
     },
     {
       "id": "phone-894",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "MagicPad 3",
       "price": 64999,
@@ -19670,7 +19670,7 @@
     },
     {
       "id": "phone-895",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Honor",
       "model": "Pad V10",
       "price": 54999,
@@ -20352,7 +20352,7 @@
     },
     {
       "id": "phone-926",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Poco",
       "model": "Pad 5G",
       "price": 23999,
@@ -20374,7 +20374,7 @@
     },
     {
       "id": "phone-927",
-      "category": "phones",
+      "category": "tablets",
       "brand": "Poco",
       "model": "Pad 5G",
       "price": 25999,
