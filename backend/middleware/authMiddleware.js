@@ -42,9 +42,9 @@ const protect = async (req, res, next) => {
 
     next();
   } catch (error) {
-    if (!res.statusCode || res.statusCode < 400) {
-      res.status(401);
-    }
+    // Rejections above set their own status. Anything else is a server fault, such
+    // as the database being unreachable, and must not look like a signed-out user.
+    if (res.statusCode < 400) res.status(503);
 
     next(error);
   }

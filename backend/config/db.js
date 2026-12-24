@@ -134,6 +134,11 @@ const getPool = (sslOverride = poolSslOverride) => {
 
   poolSslOverride = sslOverride;
   pool = new Pool(getConnectionConfig(sslOverride));
+  // An idle connection can drop at any time. The pool replaces it on the next
+  // query, but without a listener the error would stop the whole process.
+  pool.on("error", (error) => {
+    console.error(JSON.stringify({ level: "error", event: "database_connection_lost", message: error.message }));
+  });
 
   return pool;
 };
@@ -185,6 +190,9 @@ const query = (text, params = []) =>
 
 const withTransaction = (operation) => withSslFallback(async (activePool) => {
   const client = await activePool.connect();
+  let connectionError;
+  const recordConnectionError = (error) => { connectionError = error; };
+  client.on("error", recordConnectionError);
   try {
     await client.query("BEGIN");
     const result = await operation(client);
@@ -194,7 +202,8 @@ const withTransaction = (operation) => withSslFallback(async (activePool) => {
     await client.query("ROLLBACK").catch(() => {});
     throw error;
   } finally {
-    client.release();
+    client.off("error", recordConnectionError);
+    client.release(connectionError);
   }
 });
 
