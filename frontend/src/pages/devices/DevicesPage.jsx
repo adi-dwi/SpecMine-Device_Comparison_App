@@ -10,6 +10,19 @@ import { useCompare } from "../compare/context/useCompare";
 import { getSectionMeta } from "./deviceSections";
 
 const BATCH_SIZE = 24;
+const STORAGE_FILTER_SECTIONS = new Set(["phones", "laptops", "tablets"]);
+const BATTERY_FILTER_SECTIONS = new Set(["phones", "tablets"]);
+const DEFAULT_FILTERS = {
+  availability: "all",
+  brand: "all",
+  minPrice: "",
+  maxPrice: "",
+  minRam: "",
+  minStorage: "",
+  minBattery: "",
+  minYear: "",
+  sort: "relevance",
+};
 
 const getDeviceLoadErrorMessage = () => {
   if (import.meta.env.DEV) {
@@ -34,28 +47,34 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const searchParamsRef = useRef(searchParams);
+  const pendingQueryRef = useRef(null);
   useEffect(() => {
+    // While quick changes are queued, earlier ones may still render. Wait for the last.
+    if (pendingQueryRef.current !== null && pendingQueryRef.current !== searchParams.toString()) return;
+    pendingQueryRef.current = null;
     searchParamsRef.current = searchParams;
   }, [searchParams]);
+
+  const commitQuery = useCallback((next) => {
+    searchParamsRef.current = next;
+    pendingQueryRef.current = next.toString();
+    setSearchParams(next, { replace: true });
+  }, [setSearchParams]);
   const { selectedDevices, toggleCompare } = useCompare();
   const searchTerm = searchParams.get("search")?.trim() || "";
   const page = Math.max(1, Number.parseInt(searchParams.get("page") || "1", 10) || 1);
-  const filters = {
-    availability: searchParams.get("availability") || "all",
-    brand: searchParams.get("brand") || "all",
-    maxPrice: searchParams.get("maxPrice") || "",
-    minRam: searchParams.get("minRam") || "",
-    sort: searchParams.get("sort") || "relevance",
-  };
+  const filters = Object.fromEntries(
+    Object.entries(DEFAULT_FILTERS).map(([key, fallback]) => [key, searchParams.get(key) || fallback])
+  );
   const activeSection = getSectionMeta(sectionKey);
   const loadMoreSentinelRef = useRef(null);
   const priceCommitTimerRef = useRef(null);
   const hasLoadedCatalogRef = useRef(false);
-  const [maxPriceDraft, setMaxPriceDraft] = useState(filters.maxPrice);
+  const [priceDrafts, setPriceDrafts] = useState({ minPrice: filters.minPrice, maxPrice: filters.maxPrice });
 
   useEffect(() => {
-    setMaxPriceDraft(filters.maxPrice);
-  }, [filters.maxPrice]);
+    setPriceDrafts({ minPrice: filters.minPrice, maxPrice: filters.maxPrice });
+  }, [filters.minPrice, filters.maxPrice]);
 
   useEffect(() => () => window.clearTimeout(priceCommitTimerRef.current), []);
 
@@ -89,8 +108,12 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
           category: activeSection.key,
           brand: filters.brand === "all" ? "" : filters.brand,
           availability: filters.availability,
+          minPrice: filters.minPrice,
           maxPrice: filters.maxPrice,
           minRam: filters.minRam,
+          minStorage: filters.minStorage,
+          minBattery: filters.minBattery,
+          minYear: filters.minYear,
           sort: filters.sort,
         });
         if (cancelled) return;
@@ -110,38 +133,38 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
     };
     fetchPage();
     return () => { cancelled = true; };
-  }, [activeSection.key, page, searchTerm, filters.availability, filters.brand, filters.maxPrice, filters.minRam, filters.sort]);
+  }, [activeSection.key, page, searchTerm, filters.availability, filters.brand, filters.minPrice, filters.maxPrice, filters.minRam, filters.minStorage, filters.minBattery, filters.minYear, filters.sort]);
 
   const hasMore = !refreshing && page < meta.totalPages;
 
   const updateQuery = (updates) => {
     const currentParams = searchParamsRef.current;
     const next = new URLSearchParams(currentParams);
-    const defaults = { availability: "all", brand: "all", sort: "relevance" };
     for (const [key, value] of Object.entries(updates)) {
-      if (value === "" || value === undefined || value === defaults[key]) next.delete(key);
+      if (value === "" || value === undefined || value === DEFAULT_FILTERS[key]) next.delete(key);
       else next.set(key, String(value));
     }
     next.delete("page");
     if (next.toString() === currentParams.toString()) return;
     setRefreshing(true);
-    setSearchParams(next, { replace: true });
+    commitQuery(next);
   };
 
-  const handleMaxPriceChange = (value) => {
-    setMaxPriceDraft(value);
+  const handlePriceChange = (key, value) => {
+    const drafts = { ...priceDrafts, [key]: value };
+    setPriceDrafts(drafts);
     window.clearTimeout(priceCommitTimerRef.current);
     priceCommitTimerRef.current = window.setTimeout(() => {
-      updateQuery({ maxPrice: value });
+      updateQuery(drafts);
     }, 400);
   };
 
   const loadNextPage = useCallback(() => {
     if (!hasMore || loadingMore) return;
-    const next = new URLSearchParams(searchParams);
+    const next = new URLSearchParams(searchParamsRef.current);
     next.set("page", String(page + 1));
-    setSearchParams(next, { replace: true });
-  }, [hasMore, loadingMore, page, searchParams, setSearchParams]);
+    commitQuery(next);
+  }, [hasMore, loadingMore, page, commitQuery]);
 
   useEffect(() => {
     if (!hasMore || loadingMore) return;
@@ -163,10 +186,7 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
     };
   }, [hasMore, loadingMore, devices.length, page, loadNextPage]);
 
-  const activeFilterCount = ["availability", "brand", "maxPrice", "minRam", "sort"].filter((key) => {
-    const defaults = { availability: "all", brand: "all", sort: "relevance" };
-    return Object.hasOwn(defaults, key) ? filters[key] !== defaults[key] : String(filters[key]).trim() !== "";
-  }).length;
+  const activeFilterCount = Object.keys(DEFAULT_FILTERS).filter((key) => filters[key] !== DEFAULT_FILTERS[key]).length;
 
   if (loading) {
     return <Spinner loading={loading} />;
@@ -265,6 +285,21 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
               </div>
 
               <div>
+                <label htmlFor="min-price-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                  Min price (Rs)
+                </label>
+                <input
+                  id="min-price-filter"
+                  type="number"
+                  min="0"
+                  value={priceDrafts.minPrice}
+                  onChange={(e) => handlePriceChange("minPrice", e.target.value)}
+                  placeholder="e.g. 20000"
+                  className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                />
+              </div>
+
+              <div>
                 <label htmlFor="max-price-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
                   Max price (Rs)
                 </label>
@@ -272,8 +307,8 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
                   id="max-price-filter"
                   type="number"
                   min="0"
-                  value={maxPriceDraft}
-                  onChange={(e) => handleMaxPriceChange(e.target.value)}
+                  value={priceDrafts.maxPrice}
+                  onChange={(e) => handlePriceChange("maxPrice", e.target.value)}
                   placeholder="e.g. 80000"
                   className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
                 />
@@ -295,6 +330,66 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
                   <option value="8">8 GB+</option>
                   <option value="12">12 GB+</option>
                   <option value="16">16 GB+</option>
+                </select>
+              </div>
+
+              {STORAGE_FILTER_SECTIONS.has(activeSection.key) && (
+                <div>
+                  <label htmlFor="min-storage-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                    Min storage
+                  </label>
+                  <select
+                    id="min-storage-filter"
+                    value={filters.minStorage}
+                    onChange={(e) => updateQuery({ minStorage: e.target.value })}
+                    className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                  >
+                    <option value="">Any</option>
+                    <option value="64">64 GB+</option>
+                    <option value="128">128 GB+</option>
+                    <option value="256">256 GB+</option>
+                    <option value="512">512 GB+</option>
+                    <option value="1024">1 TB+</option>
+                  </select>
+                </div>
+              )}
+
+              {BATTERY_FILTER_SECTIONS.has(activeSection.key) && (
+                <div>
+                  <label htmlFor="min-battery-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                    Min battery
+                  </label>
+                  <select
+                    id="min-battery-filter"
+                    value={filters.minBattery}
+                    onChange={(e) => updateQuery({ minBattery: e.target.value })}
+                    className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                  >
+                    <option value="">Any</option>
+                    <option value="4000">4,000 mAh+</option>
+                    <option value="5000">5,000 mAh+</option>
+                    <option value="6000">6,000 mAh+</option>
+                    <option value="7000">7,000 mAh+</option>
+                  </select>
+                </div>
+              )}
+
+              <div>
+                <label htmlFor="min-year-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                  Launched
+                </label>
+                <select
+                  id="min-year-filter"
+                  value={filters.minYear}
+                  onChange={(e) => updateQuery({ minYear: e.target.value })}
+                  className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                >
+                  <option value="">Any</option>
+                  <option value="2025">2025 or later</option>
+                  <option value="2024">2024 or later</option>
+                  <option value="2023">2023 or later</option>
+                  <option value="2022">2022 or later</option>
+                  <option value="2020">2020 or later</option>
                 </select>
               </div>
 
@@ -325,8 +420,8 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
                 type="button"
                 onClick={() => {
                   window.clearTimeout(priceCommitTimerRef.current);
-                  setMaxPriceDraft("");
-                  updateQuery({ availability: "all", brand: "all", maxPrice: "", minRam: "", sort: "relevance" });
+                  setPriceDrafts({ minPrice: "", maxPrice: "" });
+                  updateQuery(DEFAULT_FILTERS);
                 }}
                 className="text-xs font-semibold text-sky-700 underline underline-offset-4 hover:text-sky-800 dark:text-sky-300 dark:hover:text-sky-200"
               >

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildDeviceBrandsQuery, buildDeviceCatalogQuery, sanitizeDeviceFilters } from "../repositories/deviceQuery.js";
+import { buildDeviceBrandsQuery, buildDeviceCatalogQuery, buildSimilarDevicesQuery, sanitizeDeviceFilters } from "../repositories/deviceQuery.js";
 
 test("sanitizeDeviceFilters applies defaults and a maximum page size", () => {
   assert.deepEqual(sanitizeDeviceFilters({ limit: "999", q: "  Pixel  " }), {
@@ -10,8 +10,12 @@ test("sanitizeDeviceFilters applies defaults and a maximum page size", () => {
     category: "",
     brand: "",
     availability: "all",
+    minPrice: null,
     maxPrice: null,
     minRam: null,
+    minStorage: null,
+    minBattery: null,
+    minYear: null,
     sort: "relevance",
   });
 });
@@ -57,4 +61,27 @@ test("buildDeviceBrandsQuery includes uncategorized phone records", () => {
   const query = buildDeviceBrandsQuery("phones");
   assert.match(query.sql, /COALESCE\(category, payload->>'category'\) IS NULL/);
   assert.deepEqual(query.params, [["phones", "phone", "smartphone", "smartphones", "mobile", "mobiles", "cellphone"]]);
+});
+
+test("buildDeviceCatalogQuery parameterizes price floor, storage, battery, and year filters", () => {
+  const query = buildDeviceCatalogQuery(sanitizeDeviceFilters({ minPrice: "20000", minStorage: "256", minBattery: "5000", minYear: "2023" }));
+  assert.match(query.dataSql, /price >= \$1/);
+  assert.match(query.dataSql, /\* 1024/);
+  assert.match(query.dataSql, /MAH'\)::numeric >= \$3/);
+  assert.deepEqual(query.filterParams, [20000, 256, 5000, 2023]);
+  assert.throws(() => sanitizeDeviceFilters({ minYear: "recent" }), /non-negative number/);
+});
+
+test("buildSimilarDevicesQuery keeps device values out of the SQL text", () => {
+  const query = buildSimilarDevicesQuery({
+    id: "phone-1", category: "phones", brand: "O'Neil", model: "One", price: 50000, ram: "8 GB", display: "6.7 inches", launchedYear: "2024",
+  }, 4);
+  assert.doesNotMatch(query.sql, /O'Neil/);
+  assert.deepEqual(query.params.slice(-5), [50000, 8, 6.7, 2024, 4]);
+});
+
+test("buildSimilarDevicesQuery copes with missing price, RAM, screen, year, and category", () => {
+  const query = buildSimilarDevicesQuery({ id: "x", brand: "A", model: "B", ram: "N/A" }, 4);
+  assert.equal(query.params.length, 5);
+  assert.ok(query.params[1].includes("phones"));
 });

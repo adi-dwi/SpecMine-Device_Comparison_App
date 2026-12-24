@@ -23,6 +23,7 @@ Errors use `{ "message": "...", "code": "...", "requestId": "..." }`. The health
 | `GET /api/devices` | Catalog filters below | `200` paginated `{ data, meta }` |
 | `GET /api/devices/brands` | Optional `category` | `200` with an array of brand names in `data` |
 | `GET /api/devices/:id` | Device ID in path | `200` with one normalized device in `data`; `404` if missing |
+| `GET /api/devices/:id/similar` | Device ID in path | `200` with up to four devices from the same category, closest first by price, screen size, RAM, and launch year; `404` if the device is missing |
 | `POST /api/auth/register` | `{ name, email, password }` | `201`; default response includes `{ data: { token, expiresAt, user } }` |
 | `POST /api/auth/login` | `{ email, password }` | `200`; default response includes `{ data: { token, expiresAt, user } }` |
 
@@ -36,8 +37,12 @@ Errors use `{ "message": "...", "code": "...", "requestId": "..." }`. The health
 | `category` | Optional category name/alias, up to 60 characters; common aliases are phones, laptops, tablets, earbuds, headphones, and TVs |
 | `brand` | Optional case-insensitive exact brand match, up to 60 characters |
 | `availability` | `all` (default), `available`, or `unavailable` |
+| `minPrice` | Optional non-negative number |
 | `maxPrice` | Optional non-negative number |
 | `minRam` | Optional non-negative number; rows with a parseable GB RAM value at or above it match |
+| `minStorage` | Optional storage in GB; values recorded in TB are converted |
+| `minBattery` | Optional battery capacity in mAh; rows recorded in other units do not match |
+| `minYear` | Optional earliest launch year |
 | `sort` | `relevance` (default), `price_asc`, `price_desc`, `ram_desc`, or `year_desc` |
 
 Example: `GET /api/devices?category=phones&brand=Google&minRam=8&sort=price_asc&page=1&limit=24`.

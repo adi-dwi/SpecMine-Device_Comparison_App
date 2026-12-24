@@ -1,7 +1,9 @@
-import { getDeviceById as getDeviceByIdFromDb, getDeviceBrands as getDeviceBrandsFromDb, getDeviceCatalog } from "../repositories/deviceRepository.js";
+import { getDeviceById as getDeviceByIdFromDb, getDeviceBrands as getDeviceBrandsFromDb, getDeviceCatalog, getSimilarDevices as getSimilarDevicesFromDb } from "../repositories/deviceRepository.js";
 import { sanitizeDeviceFilters } from "../repositories/deviceQuery.js";
 import { validateDeviceId } from "../validators/requestValidators.js";
 import { sendData } from "../utils/apiResponse.js";
+
+const SIMILAR_DEVICE_COUNT = 4;
 
 //Get all devices
 const getDevices = async (req, res, next) => {
@@ -38,6 +40,25 @@ const getDeviceById = async (req, res, next) => {
   }
 };
 
+//Get devices close to the given one in price and specs
+const getSimilarDevices = async (req, res, next) => {
+  try {
+    const id = validateDeviceId(req.params.id);
+    const device = await getDeviceByIdFromDb(id);
+
+    if (!device) {
+      const error = new Error("Device not found");
+      error.status = 404;
+      error.code = "NOT_FOUND";
+      return next(error);
+    }
+
+    return sendData(res, 200, await getSimilarDevicesFromDb(device, SIMILAR_DEVICE_COUNT));
+  } catch (error) {
+    return next(error);
+  }
+};
+
 const getDeviceBrands = async (req, res, next) => {
   try {
     const category = String(req.query.category ?? "").trim().slice(0, 60);
@@ -47,4 +68,4 @@ const getDeviceBrands = async (req, res, next) => {
   }
 };
 
-export { getDeviceBrands, getDevices, getDeviceById };
+export { getDeviceBrands, getDevices, getDeviceById, getSimilarDevices };
