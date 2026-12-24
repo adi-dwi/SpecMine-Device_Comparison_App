@@ -10,6 +10,8 @@ SpecMine is a modern, full-stack web application that lets users intelligently s
 - **Multi-Category Browsing:** Seamlessly navigate through six categories — Smartphones, Laptops, Tablets, Earbuds, Headphones, and Televisions — each with dedicated pages and sidebar navigation.
 - **Device Finder:** Pick a budget and up to three needs to get a ranked shortlist of phones or tablets, with the recorded specs behind each pick. The choices live in the URL, so a shortlist can be shared.
 - **Price Standing:** Device pages show how battery, RAM, storage, weight, and screen size compare with other models in the category priced within 20%, plus links to the model's other versions and a list of things to check before buying.
+- **Brand Pages:** Each brand has its own page with its price range, a few models to start from, and every model listed once at its cheapest version.
+- **Which One Suits You:** Comparisons open with the reasons to pick each device, using only specs recorded for all of them, and say what still needs checking.
 - **Buying Guides and Specs Explained:** A short guide for each device category and plain explanations of common specs, kept in `frontend/src/content/`.
 - **Side-by-Side Comparisons:** Compare up to three devices simultaneously with a detailed spec table that highlights the "best value" for each specification (e.g., highest RAM, lowest price) using a custom heuristic scoring engine.
 - **Differences Only:** Hide matching rows in a comparison, and see how many specs each device leads.

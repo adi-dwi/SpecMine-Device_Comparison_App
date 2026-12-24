@@ -9,6 +9,7 @@ const Footer = () => {
           &copy; {new Date().getFullYear()} SpecMine. All rights reserved.
         </p>
         <div className="flex justify-center gap-5 whitespace-nowrap sm:justify-end">
+          <Link to="/brands" className="hover:text-slate-900 dark:hover:text-slate-200">Brands</Link>
           <Link to="/guides" className="hover:text-slate-900 dark:hover:text-slate-200">Buying guides</Link>
           <Link to="/specs" className="hover:text-slate-900 dark:hover:text-slate-200">Specs explained</Link>
           <Link to="/about" className="hover:text-slate-900 dark:hover:text-slate-200">Our data</Link>

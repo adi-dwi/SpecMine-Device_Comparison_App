@@ -9,6 +9,7 @@ import {
   FiSearch,
   FiSmartphone,
   FiTablet,
+  FiTag,
   FiTv,
 } from "react-icons/fi";
 import { DEVICE_SECTIONS } from "../../pages/devices/deviceSections";
@@ -31,6 +32,7 @@ const getSectionLinkClass = ({ isActive }) =>
     : `${baseLinkClass} text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800/70 dark:hover:text-slate-100`;
 
 const helpLinks = [
+  { label: "Brands", to: "/brands", icon: FiTag },
   { label: "Device finder", to: "/finder", icon: FiSearch },
   { label: "Buying guides", to: "/guides", icon: FiBookOpen },
 ];

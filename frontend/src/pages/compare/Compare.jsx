@@ -2,36 +2,18 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { FaArrowRight, FaArrowUp, FaExclamationTriangle, FaPlus } from "react-icons/fa";
 import CompareTable from "./CompareComponents/CompareTable";
+import Suitability from "./CompareComponents/Suitability";
+import { buildMatchups, MATCHUP_FROM_YEAR } from "./CompareLogic/matchups";
 import { useCompare } from "./context/useCompare";
-import { searchDevices } from "../../Api/deviceApi";
+import { getDevicesInRange, searchDevices } from "../../Api/deviceApi";
 import SearchBar from "../../components/Global-components/SearchBar";
 import DeviceImage from "../../components/DeviceImage";
 import { getDeviceSectionKey, getSectionMeta } from "../devices/deviceSections";
 import { useAuth } from "../../context/useAuth";
 import { saveComparison } from "../../Api/libraryApi";
-import { getDeviceById } from "../../services/deviceServices";
-import { getDeviceName, uniqueModels } from "../../utils/deviceSpecs";
+import { getDeviceById, getSimilarDevices } from "../../services/deviceServices";
+import { getDeviceName } from "../../utils/deviceSpecs";
 import { getSharedComparisonAction, parseSharedComparisonIds } from "../../utils/comparisonLink";
-
-const buildPopularComparisons = (devices) => {
-  const pairs = [];
-  const groupedBySection = {};
-
-  for (const device of uniqueModels(devices)) {
-    if (!device.image) continue;
-    const sec = getDeviceSectionKey(device);
-    if (!groupedBySection[sec]) groupedBySection[sec] = [];
-    groupedBySection[sec].push(device);
-  }
-
-  for (const secDevices of Object.values(groupedBySection)) {
-    for (let i = 0; i < secDevices.length - 1 && pairs.length < 6; i += 2) {
-      pairs.push([secDevices[i], secDevices[i + 1]]);
-    }
-  }
-
-  return pairs.slice(0, 6);
-};
 
 const getDeviceLabel = getDeviceName;
 
@@ -43,6 +25,8 @@ const Compare = () => {
     removeComparedDeviceAt,
   } = useCompare();
   const [allDevices, setAllDevices] = useState([]);
+  const [similarDevices, setSimilarDevices] = useState([]);
+  const [matchups, setMatchups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState("");
   const [queryForApi, setQueryForApi] = useState("");
@@ -243,20 +227,32 @@ const Compare = () => {
     }));
   }, [filteredDevices, query]);
 
-  const suggestedDevices = useMemo(() => {
-    return allDevices
-      .filter((device) => {
-        if (selectedIds.has(device.id)) return false;
-        if (activeSectionKey && getDeviceSectionKey(device) !== activeSectionKey) return false;
-        return true;
-      })
-      .slice(0, 3);
-  }, [activeSectionKey, allDevices, selectedIds]);
+  // Close in price and specs to the first pick, from the same endpoint as the device page.
+  const firstPickId = compareDevices[0]?.id;
+  useEffect(() => {
+    if (!firstPickId) {
+      setSimilarDevices([]);
+      return undefined;
+    }
+    let cancelled = false;
+    getSimilarDevices(firstPickId)
+      .then((devices) => { if (!cancelled) setSimilarDevices(devices); })
+      .catch(() => { if (!cancelled) setSimilarDevices([]); });
+    return () => { cancelled = true; };
+  }, [firstPickId]);
 
-  const popularComparisons = useMemo(
-    () => buildPopularComparisons(allDevices.filter((device) => device.image)),
-    [allDevices]
-  );
+  const suggestedDevices = compareDevices.length < 3
+    ? similarDevices.filter((device) => !selectedIds.has(device.id)).slice(0, 3)
+    : [];
+
+  const matchupSectionKey = activeSectionKey || "phones";
+  useEffect(() => {
+    let cancelled = false;
+    getDevicesInRange({ category: matchupSectionKey, minYear: MATCHUP_FROM_YEAR[matchupSectionKey] })
+      .then((devices) => { if (!cancelled) setMatchups(buildMatchups(devices, matchupSectionKey)); })
+      .catch(() => { if (!cancelled) setMatchups([]); });
+    return () => { cancelled = true; };
+  }, [matchupSectionKey]);
 
   const handleDevicePick = (device) => {
     replaceComparedDeviceAt(activeSlot, device);
@@ -337,7 +333,10 @@ const Compare = () => {
             </div>
           </div>
         ) : (
-          <CompareTable />
+          <>
+            {canCompare && <Suitability devices={compareDevices} />}
+            <CompareTable />
+          </>
         )}
       </section>
 
@@ -498,11 +497,11 @@ const Compare = () => {
             </div>
           </section>
 
-          <section>
+          {suggestedDevices.length > 0 && <section>
             <div className="mb-5 flex items-center gap-4">
               <span className="h-10 w-1 rounded-full bg-orange-500" />
               <h3 className="text-2xl font-bold text-slate-900 dark:text-slate-50">
-                Suggested {activeSectionLabel?.toLowerCase() || "devices"} to add
+                Close to the {getDeviceLabel(compareDevices[0])}
               </h3>
             </div>
 
@@ -536,28 +535,30 @@ const Compare = () => {
                 </button>
               ))}
             </div>
-          </section>
+          </section>}
         </div>
       </section>
 
-      {/* 3. Popular Comparisons Section */}
-      <section className="rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-[0_18px_60px_-45px_rgba(15,23,42,0.45)] dark:border-slate-700 dark:bg-slate-800/50">
+      {/* 3. Comparisons to try */}
+      {matchups.length > 0 && <section className="rounded-[28px] border border-slate-200/80 bg-white p-6 shadow-[0_18px_60px_-45px_rgba(15,23,42,0.45)] dark:border-slate-700 dark:bg-slate-800/50">
         <div className="mb-5 flex items-center gap-4">
           <span className="h-10 w-1 rounded-full bg-orange-500" />
           <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-50">Comparisons to try</h2>
         </div>
 
         <div className="grid gap-5 lg:grid-cols-2">
-          {popularComparisons.map(([leftDevice, rightDevice], index) => (
+          {matchups.map(({ devices: [leftDevice, rightDevice], reason }) => (
             <button
-              key={`${leftDevice.id}-${rightDevice.id}-${index}`}
+              key={`${leftDevice.id}-${rightDevice.id}`}
               type="button"
               onClick={() => {
                 setComparedDevices([leftDevice, rightDevice]);
                 window.scrollTo({ top: 0, behavior: "smooth" });
               }}
-              className="flex flex-col gap-5 rounded-[22px] border border-slate-200 bg-white px-5 py-5 text-left transition hover:border-sky-400/40 hover:shadow-md sm:flex-row sm:items-center sm:justify-between dark:border-slate-700 dark:bg-slate-900/20 dark:hover:border-sky-400/30"
+              className="rounded-[22px] border border-slate-200 bg-white px-5 py-5 text-left transition hover:border-sky-400/40 hover:shadow-md dark:border-slate-700 dark:bg-slate-900/20 dark:hover:border-sky-400/30"
             >
+              <span className="mb-4 block text-sm font-semibold text-slate-500 dark:text-slate-400">{reason}</span>
+              <span className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex items-center gap-4">
                 <div className="h-20 w-16 shrink-0">
                   <DeviceImage
@@ -589,10 +590,11 @@ const Compare = () => {
                   {getDeviceLabel(rightDevice)}
                 </p>
               </div>
+              </span>
             </button>
           ))}
         </div>
-      </section>
+      </section>}
     </div>
   );
 };
