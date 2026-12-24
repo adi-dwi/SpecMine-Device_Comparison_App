@@ -1,5 +1,7 @@
+import { CHECKED_CHIP_PHONES } from "../../content/checkedChipPhones.js";
+import { CHIP_CLASSES, getChipClass } from "../../utils/chipClass.js";
 import {
-  formatPrice, getBatteryMah, getLaunchYear, getPlatform, getPrice, getRamGb,
+  formatPrice, getBatteryMah, getDeviceName, getLaunchYear, getPlatform, getPrice, getRamGb,
   getScreenInches, getStorageGb, getWeightGrams, uniqueModels,
 } from "../../utils/deviceSpecs.js";
 
@@ -16,6 +18,20 @@ export const FINDER_BUDGETS = {
 export const FINDER_YEARS = [2025, 2024, 2023, 2022, 2020];
 export const MAX_NEEDS = 3;
 
+export const SPEED_MAX_PRICE = 30000;
+export const SPEED_FROM_YEAR = 2023;
+
+const checkedChipNames = new Set(CHECKED_CHIP_PHONES.map((name) => name.toLowerCase()));
+
+/** Speed is only ranked where the recorded chip has been checked. Elsewhere too many are wrong. */
+const canRankSpeed = (device) => {
+  const price = getPrice(device);
+  return price !== null && price <= SPEED_MAX_PRICE
+    && getLaunchYear(device) >= SPEED_FROM_YEAR
+    && checkedChipNames.has(getDeviceName(device).toLowerCase())
+    && getChipClass(device) !== null;
+};
+
 export const NEEDS = [
   {
     key: "battery",
@@ -28,6 +44,14 @@ export const NEEDS = [
     label: "Keeps many apps open",
     read: getRamGb,
     describe: (device) => `${getRamGb(device)}GB RAM`,
+  },
+  {
+    key: "speed",
+    label: "Fast for apps and games",
+    categories: ["phones"],
+    covers: canRankSpeed,
+    read: getChipClass,
+    describe: (device) => `${CHIP_CLASSES[getChipClass(device)]} chip: ${device.processor}`,
   },
   {
     key: "screen",
@@ -70,6 +94,8 @@ export const NEEDS = [
 const CONFLICTS = { screen: "compact", compact: "screen" };
 const needByKey = new Map(NEEDS.map((need) => [need.key, need]));
 
+export const getNeedsFor = (category) => NEEDS.filter(({ categories }) => !categories || categories.includes(category));
+
 export const toggleNeed = (needs, key) => {
   if (needs.includes(key)) return needs.filter((item) => item !== key);
   const kept = needs.filter((item) => item !== CONFLICTS[key]);
@@ -85,7 +111,7 @@ export const readFinderParams = (searchParams) => {
   const platform = searchParams.get("platform");
   const needs = (searchParams.get("needs") || "")
     .split(",")
-    .filter((key) => needByKey.has(key))
+    .filter((key) => getNeedsFor(category).some((need) => need.key === key))
     .reduce((list, key) => (list.includes(key) ? list : toggleNeed(list, key)), []);
 
   return {
@@ -121,13 +147,15 @@ const getStanding = (value, values, lowerIsBetter) => {
 /**
  * Rank devices by how they stand against the others on each chosen need. A device
  * with no recorded value for a need gets nothing for it, so it never wins by
- * having a gap in its data.
+ * having a gap in its data. A need that covers only some devices leaves the rest out;
+ * `leftOutCount` says how many models that is.
  */
 export const rankDevices = (devices, { needs, platform = "any" }) => {
-  const candidates = devices.filter((device) =>
+  const chosen = needs.map((key) => needByKey.get(key));
+  const fitting = devices.filter((device) =>
     getPrice(device) !== null && (platform === "any" || getPlatform(device) === platform)
   );
-  const chosen = needs.map((key) => needByKey.get(key));
+  const candidates = fitting.filter((device) => chosen.every(({ covers }) => !covers || covers(device)));
   const valuesByNeed = chosen.map((need) => candidates.map(need.read).filter((value) => value !== null));
 
   const ranked = candidates.map((device) => {
@@ -158,5 +186,5 @@ export const rankDevices = (devices, { needs, platform = "any" }) => {
 
   const byDevice = new Map(ranked.map((entry) => [entry.device, entry]));
   const results = uniqueModels(ranked.map((entry) => entry.device)).map((device) => byDevice.get(device));
-  return { results, modelCount: results.length };
+  return { results, modelCount: results.length, leftOutCount: uniqueModels(fitting).length - results.length };
 };

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 
 const positions = new Map();
 
@@ -7,11 +7,13 @@ export const useListScroll = (listKey, { isReady, shouldRestore }) => {
   const [restoreTo] = useState(() => (shouldRestore ? positions.get(listKey) : undefined));
   const latest = useRef({ listKey, top: 0 });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     latest.current.listKey = listKey;
   }, [listKey]);
 
-  useEffect(() => {
+  // A layout effect stops recording before the list is taken off the page. Otherwise the
+  // shorter page scrolls to the top first, and that gets saved as the place in the list.
+  useLayoutEffect(() => {
     const visit = latest.current;
     const recordPosition = () => { visit.top = window.scrollY; };
     window.addEventListener("scroll", recordPosition, { passive: true });

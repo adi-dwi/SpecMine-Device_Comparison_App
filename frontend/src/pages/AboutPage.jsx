@@ -21,7 +21,8 @@ const SECTIONS = [
     title: "How the finder ranks devices",
     text: [
       "For each need you pick, we place every matching model against the others and average the results. A model with no recorded value for a need gets no credit for it.",
-      "Speed and camera quality aren't offered as needs. Judging them takes benchmark tests and sample photos, which we don't have.",
+      "Speed is offered only for phones launched in 2023 or later, listed at up to Rs 30,000, whose chip we checked on the maker's page. We sort those chips into four classes by the design of their fast cores. It isn't a benchmark score, so phones in one class can still differ.",
+      "Camera quality isn't offered as a need. Judging it takes sample photos, which we don't have.",
     ],
   },
   {
