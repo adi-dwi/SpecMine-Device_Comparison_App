@@ -35,6 +35,13 @@ const corsOptions = {
   credentials: true,
 };
 
+const authMutationRateLimit = createRateLimit({ windowMs: 15 * 60_000, max: 20, keyPrefix: "auth" });
+const authSessionRateLimit = createRateLimit({ windowMs: 60_000, max: 120, keyPrefix: "auth-session" });
+const authRateLimit = (req, res, next) => {
+  const isSessionRead = req.method === "GET" && req.path === "/me";
+  return (isSessionRead ? authSessionRateLimit : authMutationRateLimit)(req, res, next);
+};
+
 const createApp = () => {
   const app = express();
 
@@ -199,7 +206,7 @@ const createApp = () => {
   });
 
   app.use("/api/devices", createRateLimit({ max: 120, keyPrefix: "devices" }), deviceRoutes);
-  app.use("/api/auth", createRateLimit({ windowMs: 15 * 60_000, max: 20, keyPrefix: "auth" }), authRoutes);
+  app.use("/api/auth", authRateLimit, authRoutes);
   app.use("/api/library", createRateLimit({ max: 120, keyPrefix: "library" }), libraryRoutes);
 
   app.use(notFound);

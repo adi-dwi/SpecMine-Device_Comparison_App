@@ -191,3 +191,35 @@ test("HttpOnly cookie sessions authorize same-origin library changes", async (t)
     assert.deepEqual(deleteQuery.params, ["user-42", comparisonId]);
   }, t);
 });
+
+test("session refreshes do not consume the auth mutation budget", async (t) => {
+  t.mock.method(getPool(), "query", async (sql) => {
+    if (sql.includes("FROM user_sessions")) {
+      return { rows: [{ id: "user-42", name: "Test User", email: "test@example.com" }] };
+    }
+    if (sql.includes("FROM users")) return { rows: [] };
+    throw new Error("Unexpected database query");
+  });
+
+  await withServer(createApp(), async (baseUrl) => {
+    for (let i = 0; i < 25; i += 1) {
+      const response = await fetch(`${baseUrl}/api/auth/me`, {
+        headers: { Authorization: "Bearer test-session-token", "X-Forwarded-For": "192.0.2.42" },
+      });
+      assert.equal(response.status, 200);
+      assert.equal(response.headers.get("cache-control"), "no-store");
+    }
+
+    const loginResponses = [];
+    for (let i = 0; i < 21; i += 1) {
+      loginResponses.push(await fetch(`${baseUrl}/api/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "X-Forwarded-For": "192.0.2.42" },
+        body: JSON.stringify({ email: "missing@example.com", password: "wrong-password" }),
+      }));
+    }
+
+    assert.ok(loginResponses.slice(0, 20).every((response) => response.status === 401));
+    assert.equal(loginResponses[20].status, 429);
+  }, t);
+});

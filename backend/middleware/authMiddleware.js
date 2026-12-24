@@ -4,6 +4,8 @@ import { clearSessionCookie, getSessionCookie } from "../utils/sessionCookie.js"
 
 const protect = async (req, res, next) => {
   try {
+    // User/session and library data must be revalidated rather than served by a browser cache.
+    res.setHeader("Cache-Control", "no-store");
     const authHeader = req.headers.authorization ?? "";
 
     const hasBearerToken = authHeader.startsWith("Bearer ");
