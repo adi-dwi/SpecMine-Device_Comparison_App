@@ -42,6 +42,40 @@ const parseRejectUnauthorized = () => {
   return !["false", "0", "no", "disable", "off"].includes(rawValue);
 };
 
+// Hosting dashboards often store the certificate with quotes, literal "\\n"
+// sequences, or spaces where the line breaks were. Rebuild a clean PEM from any of those.
+const PEM_BLOCK = /-----BEGIN CERTIFICATE-----([\s\S]*?)-----END CERTIFICATE-----/g;
+
+const normalizeCaCertificate = (value) => {
+  const text = String(value ?? "").replace(/\\r|\\n/g, "\n");
+  const blocks = [...text.matchAll(PEM_BLOCK)].map(([, body]) => {
+    const lines = body.replace(/\s+/g, "").match(/.{1,64}/g) ?? [];
+    return ["-----BEGIN CERTIFICATE-----", ...lines, "-----END CERTIFICATE-----"].join("\n");
+  });
+  return blocks.length ? `${blocks.join("\n")}\n` : "";
+};
+
+// Explains a failed certificate check without printing any configured values.
+const getCertificateErrorHint = (error) => {
+  const codes = ["SELF_SIGNED_CERT_IN_CHAIN", "DEPTH_ZERO_SELF_SIGNED_CERT", "UNABLE_TO_VERIFY_LEAF_SIGNATURE", "UNABLE_TO_GET_ISSUER_CERT_LOCALLY"];
+  if (!codes.includes(error?.code)) return null;
+  if (!process.env.PG_SSL_CA?.trim()) {
+    return "PG_SSL_CA is not set. Set it to your database provider's CA certificate.";
+  }
+  if (!normalizeCaCertificate(process.env.PG_SSL_CA)) {
+    return "PG_SSL_CA is set but holds no certificate. Paste the whole file, including the BEGIN and END lines.";
+  }
+  return "PG_SSL_CA holds a certificate, but it did not sign this database's certificate. Download the current one from your database provider.";
+};
+
+// pg lets sslmode in the URL replace the ssl options, which would drop PG_SSL_CA.
+const removeSslMode = (connectionString) => {
+  const [base, search] = connectionString.split("?");
+  if (!search) return connectionString;
+  const kept = search.split("&").filter((part) => !/^(sslmode|uselibpqcompat)=/i.test(part));
+  return kept.length ? `${base}?${kept.join("&")}` : base;
+};
+
 const getSslConfig = (sslOverride = poolSslOverride) => {
   const sslPreference = sslOverride ?? parseSslPreference();
 
@@ -49,9 +83,11 @@ const getSslConfig = (sslOverride = poolSslOverride) => {
     return false;
   }
 
+  const ca = normalizeCaCertificate(process.env.PG_SSL_CA);
+
   return {
     rejectUnauthorized: parseRejectUnauthorized(),
-    ...(process.env.PG_SSL_CA ? { ca: process.env.PG_SSL_CA } : {}),
+    ...(ca ? { ca } : {}),
   };
 };
 
@@ -59,9 +95,10 @@ const getConnectionConfig = (sslOverride = poolSslOverride) => {
   const connectionString = process.env.DATABASE_URL?.trim();
 
   if (connectionString) {
+    const ssl = getSslConfig(sslOverride);
     return {
-      connectionString,
-      ssl: getSslConfig(sslOverride),
+      connectionString: ssl ? removeSslMode(connectionString) : connectionString,
+      ssl,
     };
   }
 
@@ -326,6 +363,8 @@ const initializeDatabase = async () => {
 };
 
 export {
+  getCertificateErrorHint,
+  normalizeCaCertificate,
   createDevicesTable,
   createUsersTable,
   createProductTables,
