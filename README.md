@@ -221,6 +221,7 @@ The [`vercel.json`](vercel.json) file handles SPA routing (filesystem-first, the
 #### 3. Vercel (Frontend)
 
 - This repo includes [`vercel.json`](vercel.json) for the frontend build.
+- When the Vercel root directory is `frontend`, [`frontend/vercel.json`](frontend/vercel.json) is used instead. It serves `index.html` for page URLs such as `/compare`, so refreshes and shared links work.
 - Create a new Vercel site from the repo.
 - Use:
   - build command: `npm run build --prefix frontend`
