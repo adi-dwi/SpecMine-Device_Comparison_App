@@ -34,6 +34,14 @@ const parseSslPreference = () => {
   return null;
 };
 
+// Certificate verification stays on unless it is explicitly turned off.
+const parseRejectUnauthorized = () => {
+  const rawValue = String(process.env.PG_SSL_REJECT_UNAUTHORIZED ?? "")
+    .trim()
+    .toLowerCase();
+  return !["false", "0", "no", "disable", "off"].includes(rawValue);
+};
+
 const getSslConfig = (sslOverride = poolSslOverride) => {
   const sslPreference = sslOverride ?? parseSslPreference();
 
@@ -42,7 +50,7 @@ const getSslConfig = (sslOverride = poolSslOverride) => {
   }
 
   return {
-    rejectUnauthorized: true,
+    rejectUnauthorized: parseRejectUnauthorized(),
     ...(process.env.PG_SSL_CA ? { ca: process.env.PG_SSL_CA } : {}),
   };
 };

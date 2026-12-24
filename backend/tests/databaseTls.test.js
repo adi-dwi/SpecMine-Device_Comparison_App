@@ -40,3 +40,30 @@ test("explicitly disabled PostgreSQL TLS remains disabled", () => {
   assert.equal(getSslConfig(false), false);
   assert.equal(getConnectionConfig(false).ssl, false);
 });
+
+test("certificate verification is only relaxed by an explicit setting", () => {
+  const previousValue = process.env.PG_SSL_REJECT_UNAUTHORIZED;
+
+  try {
+    process.env.PG_SSL_REJECT_UNAUTHORIZED = "false";
+    assert.deepEqual(getSslConfig(true), { rejectUnauthorized: false });
+
+    process.env.PG_SSL_REJECT_UNAUTHORIZED = "true";
+    assert.deepEqual(getSslConfig(true), { rejectUnauthorized: true });
+
+    delete process.env.PG_SSL_REJECT_UNAUTHORIZED;
+    assert.deepEqual(getSslConfig(true), { rejectUnauthorized: true });
+  } finally {
+    if (previousValue === undefined) delete process.env.PG_SSL_REJECT_UNAUTHORIZED;
+    else process.env.PG_SSL_REJECT_UNAUTHORIZED = previousValue;
+  }
+});
+
+test("certificate errors never trigger an unverified retry", () => {
+  for (const message of [
+    "self-signed certificate in certificate chain",
+    "unable to verify the first certificate",
+  ]) {
+    assert.equal(getSslFallbackOverride(new Error(message)), null);
+  }
+});
