@@ -288,7 +288,7 @@ Never commit:
 
 - `.env` files or database passwords
 - `node_modules`, `dist`, coverage output, or test recordings
-- local editor configuration such as `.claude/settings.local.json`
+- local editor configuration such as `.idea` or `*.local.json` files
 - deployment caches such as `.vercel` or `.netlify`
 
 Always commit:
