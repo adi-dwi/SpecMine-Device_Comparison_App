@@ -159,7 +159,7 @@ The frontend uses cookie mode and does not persist bearer tokens in browser stor
 | `PGUSER` | PostgreSQL user (default `postgres`) |
 | `PGPASSWORD` | PostgreSQL password |
 | `PG_SSL` | SSL preference: `true`/`false` (default `false`; set `true` for Supabase) |
-| `PG_SSL_CA` | Optional PEM CA certificate for hosted PostgreSQL providers using a private certificate authority; TLS certificates are verified when `PG_SSL=true` |
+| `PG_SSL_CA` | Optional PEM CA certificate for hosted PostgreSQL providers using a private certificate authority; TLS certificates are verified when `PG_SSL=true`. Real line breaks and literal `\n` both work |
 | `AUTO_SEED_DB` | Optional local seed from `db.json` when the table is empty (default `false`; production startup seeding is prohibited) |
 | `SEED_REPLACE_CONFIRM` | Must equal `replace-device-catalog` to run the destructive catalog replacement script; leave unset otherwise |
 

@@ -8,7 +8,7 @@ import authRoutes from "../backend/routes/authRoutes.js";
 import logger from "./middleware/logger.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorHandler.js";
-import { initializeDatabase } from "./config/db.js";
+import { getCertificateErrorHint, initializeDatabase } from "./config/db.js";
 import { query } from "./config/db.js";
 import requestContext from "./middleware/requestContext.js";
 import securityHeaders from "./middleware/securityHeaders.js";
@@ -236,6 +236,8 @@ if (isDirectRun) {
     app.listen(PORT, () => console.log(`Server started on port ${PORT}`));
   } catch (error) {
     console.error("Failed to start server:", error);
+    const hint = getCertificateErrorHint(error);
+    if (hint) console.error(hint);
     process.exit(1);
   }
 }
