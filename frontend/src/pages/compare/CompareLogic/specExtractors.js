@@ -1,4 +1,4 @@
-import { SPEC_KEY_MAP, SPEC_ORDER } from "./specConfig";
+import { SPEC_KEY_MAP, SPEC_ORDER } from "./specConfig.js";
 
 // Top-level device keys that identify / decorate the row rather than
 // being a spec the user wants to see in the comparison table.
