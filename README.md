@@ -32,7 +32,7 @@ SpecMine is a modern, full-stack web application that lets users intelligently s
 | Backend Framework | Express 5 |
 | Database | PostgreSQL (via `pg` driver; Supabase in production) |
 | Auth | Opaque database-backed sessions + scrypt password hashing (Node `crypto`) |
-| Frontend Deployment | Vercel (or Netlify) |
+| Frontend Deployment | Vercel |
 | Backend Deployment | Render (or Vercel serverless) |
 | Database Hosting | Supabase |
 
@@ -57,7 +57,7 @@ The frontend uses the same `/api` paths in development and production. Vite prox
 - `frontend/src/` contains the React API clients, components, contexts, pages, services, and utilities.
 - `supabase/migrations/` contains the versioned PostgreSQL schema changes.
 - `docs/API_DOCUMENTATION.md` and `docs/DATABASE_SCHEMA.md` document the implemented API and schema.
-- `render.yaml`, `vercel.json`, and `netlify.toml` contain deployment configuration for their respective targets.
+- `render.yaml` and `vercel.json` contain deployment configuration for their respective targets.
 
 ## Getting Started
 
@@ -230,11 +230,7 @@ The [`vercel.json`](vercel.json) file handles SPA routing (filesystem-first, the
   - `VITE_API_BASE_URL=https://your-render-service.onrender.com`
 - The frontend reads that value through [`frontend/src/Api/apiBase.js`](frontend/src/Api/apiBase.js), so API requests go to Render in production and still use the local Vite proxy during development.
 
-### Alternative: Netlify (Frontend)
-
-The repo also includes [`netlify.toml`](netlify.toml), configured to build and publish the frontend from `frontend/`. Netlify hosts only the frontend here; set `VITE_API_BASE_URL` to a separately deployed API (for example Render) and allow the Netlify origin in the backend's `CORS_ORIGIN`.
-
-These instructions describe repository configuration; no live Vercel, Render, Netlify, or Supabase deployment is claimed as verified by local checks.
+These instructions describe repository configuration; no live Vercel, Render, or Supabase deployment is claimed as verified by local checks.
 
 ## Available Scripts
 

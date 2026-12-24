@@ -216,7 +216,7 @@ Apply `supabase/migrations/001_initial_schema.sql` to a new Supabase project. Th
 
 ## 11. Deployment explanation
 
-- **Frontend:** Vercel or Netlify builds the Vite app.
+- **Frontend:** Vercel builds the Vite app.
 - **API:** Render or Vercel serverless runs the Express application.
 - **Database:** Supabase PostgreSQL.
 - **Environment variables:** Keep secrets only in provider environment settings, never in Git.
@@ -289,7 +289,7 @@ Never commit:
 - `.env` files or database passwords
 - `node_modules`, `dist`, coverage output, or test recordings
 - local editor configuration such as `.idea` or `*.local.json` files
-- deployment caches such as `.vercel` or `.netlify`
+- deployment caches such as `.vercel`
 
 Always commit:
 

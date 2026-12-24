@@ -14,7 +14,6 @@ coverage
 .cache
 .turbo
 .vercel
-.netlify
 playwright-report
 test-results
 *.tsbuildinfo
