@@ -75,8 +75,8 @@ The frontend uses the same `/api` paths in development and production. Vite prox
 
 1. **Clone the repository:**
    ```bash
-   git clone https://github.com/aditya123000/CompareDevicesApp.git
-   cd CompareDevicesApp
+   git clone https://github.com/adi-dwi/SpecMine-Device_Comparison_App.git
+   cd SpecMine-Device_Comparison_App
    ```
 
 2. **Install root dependencies** (includes `concurrently` for running both apps):
@@ -292,6 +292,6 @@ The database contains `devices`, `users`, `user_sessions`, `user_favorites`, and
 ## Author
 
 **Aditya**  
-GitHub: [aditya123000](https://github.com/aditya123000)
+GitHub: [adi-dwi](https://github.com/adi-dwi)
 
 ⭐ *If you find this project helpful or interesting, please consider giving it a star on GitHub!*

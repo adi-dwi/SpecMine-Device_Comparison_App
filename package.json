@@ -12,16 +12,16 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/aditya123000/CompareDevicesApp.git"
+    "url": "git+https://github.com/adi-dwi/SpecMine-Device_Comparison_App.git"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
   "bugs": {
-    "url": "https://github.com/aditya123000/CompareDevicesApp/issues"
+    "url": "https://github.com/adi-dwi/SpecMine-Device_Comparison_App/issues"
   },
-  "homepage": "https://github.com/aditya123000/CompareDevicesApp#readme",
+  "homepage": "https://github.com/adi-dwi/SpecMine-Device_Comparison_App#readme",
   "devDependencies": {
     "@playwright/test": "^1.65.1",
     "concurrently": "^10.0.4"
