@@ -96,7 +96,7 @@ const SpeedCoverage = ({ leftOutCount }) => (
   <div className="rounded-2xl border border-slate-200 bg-white p-5 text-sm leading-6 text-slate-700 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-200">
     <p>
       Speed covers only {CHECKED_CHIP_PHONES.length} phones: those launched in {SPEED_FROM_YEAR} or later, listed at up
-      to {formatPrice(SPEED_MAX_PRICE)}, whose chip we checked on the maker's page.
+      to {formatPrice(SPEED_MAX_PRICE)}, whose chip we checked. We used the maker's page, except for the POCO M6 Pro, where we used its Flipkart listing.
       {leftOutCount > 0 && ` ${leftOutCount} other ${leftOutCount === 1 ? "model that fits" : "models that fit"} your choices ${leftOutCount === 1 ? "is" : "are"} left out, and some of those may be faster.`}
     </p>
     <details className="mt-2">
