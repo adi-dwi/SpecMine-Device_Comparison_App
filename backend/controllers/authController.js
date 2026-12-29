@@ -100,6 +100,9 @@ const loginUser = async (req, res, next) => {
     const isPasswordValid = await verifyPassword(password, user?.passwordHash ?? UNKNOWN_USER_HASH);
 
     if (!user || !isPasswordValid) {
+      // Older hashes are cheaper to check. The extra check keeps a wrong password
+      // from being refused sooner than an unknown email.
+      if (user && needsRehash(user.passwordHash)) await verifyPassword(password, UNKNOWN_USER_HASH);
       res.status(401);
       throw new Error("Invalid email or password");
     }
