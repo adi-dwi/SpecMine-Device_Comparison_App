@@ -16,8 +16,8 @@ const CHIPS_BY_CLASS = {
     "unisoc sc9863a", "unisoc t606", "unisoc t612", "unisoc t615",
   ],
   2: [
-    "dimensity 6020", "dimensity 6080", "dimensity 6300", "dimensity 7020", "dimensity 7025", "dimensity 7050", "dimensity 900",
-    "exynos 1280", "exynos 1330", "helio g99", "helio g100", "snapdragon 4 gen 2", "snapdragon 480+", "snapdragon 695",
+    "dimensity 1080", "dimensity 6020", "dimensity 6080", "dimensity 6300", "dimensity 7020", "dimensity 7025", "dimensity 7050",
+    "dimensity 900", "exynos 1280", "exynos 1330", "helio g99", "helio g100", "snapdragon 4 gen 2", "snapdragon 480+", "snapdragon 695",
     "snapdragon 6s gen 3",
   ],
   3: [
