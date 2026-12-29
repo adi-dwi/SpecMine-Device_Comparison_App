@@ -266,6 +266,8 @@ const createUsersTable = async () => {
     ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW();
   `);
 
+  await query("ALTER TABLE users ADD COLUMN IF NOT EXISTS email_verified_at TIMESTAMPTZ");
+
   await query(`
     CREATE INDEX IF NOT EXISTS idx_users_email ON users (email);
   `);
@@ -276,6 +278,28 @@ const createProductTables = async () => {
   await query("CREATE INDEX IF NOT EXISTS idx_user_sessions_active ON user_sessions (user_id, expires_at) WHERE revoked_at IS NULL");
   await query("CREATE TABLE IF NOT EXISTS user_favorites (user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE, device_id TEXT NOT NULL REFERENCES devices(id) ON DELETE CASCADE, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(), PRIMARY KEY (user_id, device_id))");
   await query("CREATE TABLE IF NOT EXISTS saved_comparisons (id UUID PRIMARY KEY, user_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE, name TEXT NOT NULL, device_ids JSONB NOT NULL, created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())");
+};
+
+// Same as supabase/migrations/004_email_verification.sql.
+const createVerificationTable = async () => {
+  await query(`
+    CREATE TABLE IF NOT EXISTS email_verifications (
+      id UUID PRIMARY KEY,
+      purpose TEXT NOT NULL CHECK (purpose IN ('register', 'verify', 'change')),
+      email TEXT NOT NULL,
+      user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+      name TEXT,
+      password_hash TEXT,
+      code_hash TEXT NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      send_count INTEGER NOT NULL DEFAULT 1,
+      sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      expires_at TIMESTAMPTZ NOT NULL,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+  await query("CREATE INDEX IF NOT EXISTS idx_email_verifications_created ON email_verifications (created_at)");
+  await query("ALTER TABLE email_verifications ENABLE ROW LEVEL SECURITY");
 };
 
 const seedDevicesFromJson = async (seedFilePath = defaultSeedFilePath) => {
@@ -353,6 +377,7 @@ const initializeDatabase = async () => {
   await createDevicesTable();
   await createUsersTable();
   await createProductTables();
+  await createVerificationTable();
 
   const shouldAutoSeed = String(process.env.AUTO_SEED_DB ?? "false").toLowerCase() === "true";
 
@@ -377,6 +402,7 @@ export {
   createDevicesTable,
   createUsersTable,
   createProductTables,
+  createVerificationTable,
   getConnectionConfig,
   getPool,
   getSslConfig,

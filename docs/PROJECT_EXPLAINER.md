@@ -109,7 +109,8 @@ The backend lives in `backend` and is an ES module Express application.
 | `GET /api/health` | Readiness-style API and database health check |
 | `GET /api/devices` | Paginated device catalog; supports page, limit, q, brand, category |
 | `GET /api/devices/:id` | One normalized device |
-| `POST /api/auth/register` | Create user and server-side session |
+| `POST /api/auth/register` | Email a code to the new address |
+| `POST /api/auth/verification/confirm` | Check the code, then create the user and session |
 | `POST /api/auth/login` | Authenticate and create a session |
 | `POST /api/auth/logout` | Revoke current session |
 | `GET /api/auth/me` | Resolve the active authenticated user |
@@ -141,7 +142,7 @@ The `devices` table stores common query fields (`id`, `brand`, `model`, `categor
 
 ### Authentication flow
 
-1. User registers or logs in with email and password.
+1. User registers with a six-digit code sent to their email, or logs in with email and password.
 2. Password verification uses Node's `scrypt` and timing-safe comparison. An unknown email takes as long to reject as a wrong password.
 3. The server creates a random opaque token, stores only its hash in `user_sessions`, and sets it as an HttpOnly cookie that page scripts can't read.
 4. The browser sends the cookie with protected calls. The API also accepts `Authorization: Bearer <token>` from other clients.
@@ -166,7 +167,7 @@ The `devices` table stores common query fields (`id`, `brand`, `model`, `categor
 
 ### Honest improvement answer
 
-"I would add email verification and a password reset by email, and serve the API from the same site as the frontend so the session cookie is never treated as third-party. For multiple API instances, I would move the in-memory rate limiter to Redis."
+"I would add a password reset by email, and serve the API from the same site as the frontend so the session cookie is never treated as third-party. For multiple API instances, I would move the in-memory rate limiter to Redis."
 
 ## 9. Catalog and comparison logic
 
@@ -263,7 +264,7 @@ Say this in an interview:
 
 ### What would you build next?
 
-"I would add email verification and password reset, PostgreSQL trigram/full-text search, integration tests with a disposable database, image optimization, accessibility audits, analytics events, and an ingestion pipeline for trusted device sources."
+"I would add password reset by email, PostgreSQL trigram/full-text search, integration tests with a disposable database, image optimization, accessibility audits, analytics events, and an ingestion pipeline for trusted device sources."
 
 ## 14. Demo script (about 3 minutes)
 

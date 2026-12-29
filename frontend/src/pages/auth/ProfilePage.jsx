@@ -2,14 +2,16 @@ import { useEffect, useState } from "react";
 import { FiUser, FiMail, FiLock, FiMonitor, FiCheck, FiAlertCircle } from "react-icons/fi";
 import { Navigate, useLocation } from "react-router-dom";
 import PasswordField from "../../components/PasswordField";
+import { requestEmailCode } from "../../Api/authApi";
 import { useAuth } from "../../context/useAuth";
 import SessionsPanel from "./SessionsPanel";
+import VerifyCodeForm from "./VerifyCodeForm";
 
 const passwordBoxClass = "bg-slate-50/50 focus-within:bg-white dark:bg-slate-900/50 dark:focus-within:bg-slate-900";
 
 const ProfilePage = () => {
   const location = useLocation();
-  const { user, isAuthenticated, isLoading, updateProfile, changePassword } = useAuth();
+  const { user, isAuthenticated, isLoading, updateProfile, changePassword, confirmEmail } = useAuth();
 
   const [activeTab, setActiveTab] = useState("profile");
   const [profileForm, setProfileForm] = useState({
@@ -26,6 +28,7 @@ const ProfilePage = () => {
   const [passwordError, setPasswordError] = useState("");
   const [profileSuccess, setProfileSuccess] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [verification, setVerification] = useState(null);
   // Changing the password signs the person out, which sends them to the login page.
   const [loginNotice, setLoginNotice] = useState("");
 
@@ -74,13 +77,33 @@ const ProfilePage = () => {
 
     try {
       const { currentPassword, ...details } = profileForm;
-      await updateProfile(isEmailChanged ? { ...details, currentPassword } : details);
-      setProfileSuccess("Profile updated successfully");
+      const data = await updateProfile(isEmailChanged ? { ...details, currentPassword } : details);
+      if (data.verification) setVerification(data.verification);
+      else setProfileSuccess("Profile updated successfully");
     } catch (error) {
       setProfileError(error.message || "Failed to update profile");
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleVerifyEmail = async () => {
+    setProfileError("");
+    setProfileSuccess("");
+    setIsSubmitting(true);
+    try {
+      setVerification((await requestEmailCode()).verification);
+    } catch (error) {
+      setProfileError(error.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleConfirmEmail = async (payload) => {
+    await confirmEmail(payload);
+    setVerification(null);
+    setProfileSuccess("Email address verified");
   };
 
   const handlePasswordSubmit = async (event) => {
@@ -165,7 +188,16 @@ const ProfilePage = () => {
         </div>
 
         <div className="p-6 md:p-8">
-          {activeTab === "profile" && (
+          {activeTab === "profile" && verification && (
+            <VerifyCodeForm
+              verification={verification}
+              onConfirm={handleConfirmEmail}
+              onCancel={() => setVerification(null)}
+              cancelLabel="Back to profile"
+            />
+          )}
+
+          {activeTab === "profile" && !verification && (
             <form onSubmit={handleProfileSubmit} className="space-y-6">
               <div>
                 <label className="block">
@@ -207,6 +239,20 @@ const ProfilePage = () => {
                 </label>
               </div>
 
+              {!isEmailChanged && !user.emailVerified && (
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sky-50 px-4 py-3 text-sm text-slate-700 dark:bg-sky-500/10 dark:text-slate-200">
+                  This email address isn't verified yet.
+                  <button
+                    type="button"
+                    onClick={handleVerifyEmail}
+                    disabled={isSubmitting}
+                    className="font-semibold text-sky-600 hover:text-sky-500 disabled:opacity-70 dark:text-sky-300"
+                  >
+                    Send me a code
+                  </button>
+                </div>
+              )}
+
               {isEmailChanged && (
                 <PasswordField
                   required
@@ -214,7 +260,7 @@ const ProfilePage = () => {
                   name="currentPassword"
                   value={profileForm.currentPassword}
                   onChange={handleProfileChange}
-                  hint="Needed to change your email address."
+                  hint="Needed to change your email address. We'll send a code to the new one."
                   autoComplete="current-password"
                   placeholder="Enter current password"
                   boxClassName={passwordBoxClass}

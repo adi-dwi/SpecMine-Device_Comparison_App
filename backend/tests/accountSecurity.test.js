@@ -104,24 +104,29 @@ test("a correct password clears earlier wrong guesses", async (t) => {
   assert.equal((await login(11, "wrong password")).status, 401);
 });
 
-test("changing the email address needs the current password, changing the name doesn't", async (t) => {
+test("changing the email address needs the current password and leaves the old one until it is verified", async (t) => {
   const { user, queries } = mockAccount(t, await hashPassword(PASSWORD), "mover");
+  t.mock.method(console, "info", () => {});
   const { send } = await startServer(t);
   const update = (body) => send("PUT", "/profile", body, signedIn);
-  const emailWrites = () => queries.filter(({ sql }) => sql.includes("UPDATE users") && sql.includes("email =")).length;
+  const requests = () => queries.filter(({ sql }) => sql.includes("INSERT INTO email_verifications"));
 
   assert.equal((await update({ name: "New Name" })).status, 200);
   assert.equal((await update({ name: "New Name", email: user.email.toUpperCase() })).status, 200);
-  const unchangedWrites = emailWrites();
 
   const missing = await update({ email: "new@example.com" });
   assert.equal(missing.status, 400);
   assert.match((await missing.json()).message, /current password/);
   assert.equal((await update({ email: "new@example.com", currentPassword: "wrong password" })).status, 401);
-  assert.equal(emailWrites(), unchangedWrites);
+  assert.equal(requests().length, 0);
 
-  assert.equal((await update({ email: "new@example.com", currentPassword: PASSWORD })).status, 200);
-  assert.equal(emailWrites(), unchangedWrites + 1);
+  const accepted = await update({ email: "new@example.com", currentPassword: PASSWORD });
+  const { data } = await accepted.json();
+  assert.equal(accepted.status, 200);
+  assert.equal(data.user.email, user.email);
+  assert.equal(data.verification.email, "new@example.com");
+  assert.deepEqual(requests()[0].params.slice(1, 4), ["change", "new@example.com", user.id]);
+  assert.equal(queries.some(({ sql }) => sql.includes("UPDATE users") && sql.includes("email =")), false);
 });
 
 test("signed-in browsers can be listed without tokens and the others signed out", async (t) => {

@@ -24,7 +24,9 @@ Errors use `{ "message": "...", "code": "...", "requestId": "..." }`. The health
 | `GET /api/devices/brands` | Optional `category` | `200` with an array of brand names in `data` |
 | `GET /api/devices/:id` | Device ID in path | `200` with one normalized device in `data`; `404` if missing |
 | `GET /api/devices/:id/similar` | Device ID in path | `200` with up to four devices from the same category, closest first by price, screen size, RAM, and launch year; `404` if the device is missing |
-| `POST /api/auth/register` | `{ name, email, password }` | `201`; default response includes `{ data: { token, expiresAt, user } }` |
+| `POST /api/auth/register` | `{ name, email, password }` | `202` with `{ data: { verification: { id, email, resendAfterSeconds, codeMinutes } } }`; no account exists yet |
+| `POST /api/auth/verification/confirm` | `{ verificationId, code }` | `201` for a new account, answered like login; `200` with the user when an existing address was verified or changed |
+| `POST /api/auth/verification/resend` | `{ verificationId }` | `200`; the earlier code stops working |
 | `POST /api/auth/login` | `{ email, password }` | `200`; default response includes `{ data: { token, expiresAt, user } }` |
 
 ### Catalog query parameters
@@ -49,7 +51,7 @@ Example: `GET /api/devices?category=phones&brand=Google&minRam=8&sort=price_asc&
 
 ## Authenticated routes
 
-The frontend sends `X-Session-Mode: cookie` on register/login. In that mode the API sets an `HttpOnly` `auth_session` cookie and omits the token from the JSON response. The cookie is valid for seven days; production sets `Secure; SameSite=None; Partitioned`, and development uses `SameSite=Lax`. Authenticated routes accept this cookie or the existing `Authorization: Bearer <token>` header. The API stores only a hash of the opaque session token in PostgreSQL.
+The frontend sends `X-Session-Mode: cookie` on login and when confirming a code. In that mode the API sets an `HttpOnly` `auth_session` cookie and omits the token from the JSON response. The cookie is valid for seven days; production sets `Secure; SameSite=None; Partitioned`, and development uses `SameSite=Lax`. Authenticated routes accept this cookie or the existing `Authorization: Bearer <token>` header. The API stores only a hash of the opaque session token in PostgreSQL.
 
 Cookie-authenticated state-changing requests must include an `Origin` that matches the configured CORS allowlist. Send credentials on cross-origin browser requests. If a browser blocks the cross-site cookie, deploy the frontend and API on the same site or use the same-origin Vercel deployment. Legacy bearer clients continue to receive the token in register/login responses and remain supported.
 
@@ -57,8 +59,9 @@ Cookie-authenticated state-changing requests must include an `Origin` that match
 |---|---|---|
 | `GET /api/auth/me` | — | `200` with `{ data: { user } }` |
 | `POST /api/auth/logout` | — | `204`; revokes the current session |
-| `PUT /api/auth/profile` | At least one of `name` (max 80 chars) or `email` (max 254, valid format); a new email also needs `currentPassword` | `200` with updated user |
+| `PUT /api/auth/profile` | At least one of `name` (max 80 chars) or `email` (max 254, valid format); a new email also needs `currentPassword` | `200` with the user; a new email adds `verification` and applies once confirmed |
 | `PUT /api/auth/password` | `{ currentPassword, newPassword }`; new password 8–128 chars | `200`; current user sessions are revoked |
+| `POST /api/auth/verification` | — | `202` like register; emails a code for the account's own unverified address |
 | `GET /api/auth/sessions` | — | `200` with `{ data: { sessions } }`; each has `id`, `createdAt`, `expiresAt`, and `isCurrent` |
 | `DELETE /api/auth/sessions/others` | — | `204`; revokes every session but the current one |
 | `GET /api/library/favorites` | — | `200` with favorite device records |
@@ -68,7 +71,7 @@ Cookie-authenticated state-changing requests must include an `Origin` that match
 | `POST /api/library/comparisons` | `{ name?, deviceIds }`; 2–3 unique IDs, name max 80 chars | `201`; devices must exist and share a category |
 | `DELETE /api/library/comparisons/:comparisonId` | UUID in path | `204` |
 
-Registration requires a name (max 80), valid email, and password of 8–128 characters. New passwords are rejected when they are common, such as `Password@123`, or based on the person's name or email. Login accepts existing passwords from 1–128 characters to avoid locking out older accounts.
+Registration requires a name (max 80), valid email, and password of 8–128 characters. New passwords are rejected when they are common, such as `Password@123`, or based on the person's name or email. A code works for 10 minutes and five tries, can be resent after 60 seconds up to three times, and only for the `verificationId` it was made for. Each address gets at most six emails an hour. `424` with `EMAIL_NOT_SENT` means the email service refused or failed, and `410` with `CODE_EXPIRED` means the code or request has ended. Login accepts existing passwords from 1–128 characters to avoid locking out older accounts.
 
 ## Error and rate-limit behavior
 

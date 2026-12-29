@@ -1,5 +1,4 @@
 import {
-  createUser,
   findUserByEmail,
   findUserById,
   replacePasswordHash,
@@ -7,7 +6,7 @@ import {
   updateUser,
 } from "../repositories/userRepository.js";
 import { hashPassword, needsRehash, UNKNOWN_USER_HASH, verifyPassword } from "../utils/passwords.js";
-import { createSession, listActiveSessions, revokeOtherSessions, revokeSession } from "../repositories/sessionRepository.js";
+import { listActiveSessions, revokeOtherSessions, revokeSession } from "../repositories/sessionRepository.js";
 import {
   validateLoginPayload,
   validatePasswordChangePayload,
@@ -16,34 +15,14 @@ import {
 } from "../validators/requestValidators.js";
 import { sendData } from "../utils/apiResponse.js";
 import { createPasswordAttempts } from "../utils/passwordAttempts.js";
-import { clearSessionCookie, getSessionCookie, setSessionCookie } from "../utils/sessionCookie.js";
+import { clearSessionCookie } from "../utils/sessionCookie.js";
+import { formatUserResponse, startSession } from "../utils/startSession.js";
+import { startVerification } from "./verificationController.js";
 
 // Kept apart so that wrong guesses on the login page can't stop someone who is
 // already signed in from changing their password.
 const loginAttempts = createPasswordAttempts();
 const confirmAttempts = createPasswordAttempts();
-
-const formatUserResponse = (user) => ({
-  id: user.id,
-  name: user.name,
-  email: user.email,
-  createdAt: user.createdAt,
-});
-
-const sendAuthResponse = async (req, res, status, user) => {
-  // The new session replaces the one this browser held, if any.
-  const previousToken = getSessionCookie(req);
-  if (previousToken) await revokeSession(previousToken);
-
-  const session = await createSession(user.id);
-  setSessionCookie(res, session.token);
-  const response = { expiresAt: session.expiresAt, user: formatUserResponse(user) };
-
-  // Preserve the token response for existing clients. The new frontend opts into
-  // cookie-only auth so the bearer token never enters JavaScript memory.
-  if (req.get("x-session-mode") !== "cookie") response.token = session.token;
-  sendData(res, status, response);
-};
 
 // Moves an older hash to the current cost settings while the password is at hand.
 // The sign-in itself has succeeded, so a failure here is only logged.
@@ -82,10 +61,14 @@ const registerUser = async (req, res, next) => {
       throw new Error("An account with this email already exists");
     }
 
-    const passwordHash = await hashPassword(password);
-    const user = await createUser({ name, email, passwordHash });
-
-    await sendAuthResponse(req, res, 201, user);
+    // The account is created once the code sent to this address is entered.
+    const verification = await startVerification(req, {
+      purpose: "register",
+      name,
+      email,
+      passwordHash: await hashPassword(password),
+    });
+    sendData(res, 202, { verification });
   } catch (error) {
     next(error);
   }
@@ -109,7 +92,7 @@ const loginUser = async (req, res, next) => {
 
     loginAttempts.clear(email);
     await upgradePasswordHash(req, user, password);
-    await sendAuthResponse(req, res, 200, user);
+    await startSession(req, res, 200, user);
   } catch (error) {
     next(error);
   }
@@ -125,17 +108,26 @@ const updateProfile = async (req, res, next) => {
 
     // The email address is what signs a person in, so a borrowed session alone
     // must not be enough to change it.
-    if (email !== undefined && email !== req.user.email) {
+    const isEmailChange = email !== undefined && email !== req.user.email;
+    if (isEmailChange) {
       if (!currentPassword) {
         res.status(400);
         throw new Error("Enter your current password to change your email address");
       }
       await confirmPassword(req, res, currentPassword);
+      if (await findUserByEmail(email)) {
+        res.status(409);
+        throw new Error("An account with this email already exists");
+      }
     }
 
-    const user = await updateUser(req.user.id, { name, email });
+    // The new address replaces the old one once the code sent to it is entered.
+    const verification = isEmailChange
+      ? await startVerification(req, { purpose: "change", email, userId: req.user.id })
+      : undefined;
+    const user = await updateUser(req.user.id, { name });
 
-    sendData(res, 200, { user: formatUserResponse(user) });
+    sendData(res, 200, { user: formatUserResponse(user), verification });
   } catch (error) {
     next(error);
   }

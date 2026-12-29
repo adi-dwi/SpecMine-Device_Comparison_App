@@ -7,6 +7,7 @@ PostgreSQL is the runtime source served by the API. The versioned SQL files unde
 ```mermaid
 erDiagram
   USERS ||--o{ USER_SESSIONS : owns
+  USERS ||--o{ EMAIL_VERIFICATIONS : confirms
   USERS ||--o{ USER_FAVORITES : saves
   DEVICES ||--o{ USER_FAVORITES : referenced_by
   USERS ||--o{ SAVED_COMPARISONS : owns
@@ -65,6 +66,10 @@ The JSONB payload preserves category-specific attributes while flat columns supp
 
 UUID primary key, user foreign key with `ON DELETE CASCADE`, unique token hash, expiration, optional revocation timestamp, and creation timestamp. Only opaque bearer-token hashes are stored. A user's expired and revoked rows are deleted when they next sign in.
 
+### `email_verifications`
+
+One row per code request: UUID, purpose (`register`, `verify`, or `change`), address, optional user, code hash, attempt and send counts, and times. A new account's name and password hash wait here until its code is entered. Rows are deleted when used, or an hour after they were made when the next request arrives.
+
 ### `user_favorites`
 
 Composite primary key `(user_id, device_id)`, with cascading foreign keys to users and devices plus a creation timestamp. This prevents duplicate favorites.
@@ -88,6 +93,7 @@ The existing catalog search uses substring `ILIKE`, and RAM/year sorting extract
 1. `001_initial_schema.sql` creates the current tables, common flat device fields, and baseline indexes for a fresh database.
 2. `002_reconcile_legacy_device_schema.sql` is idempotent for legacy deployments: it adds missing flat fields and `payload`, backfills only rows whose payload is null from their existing columns, then enforces `payload NOT NULL`. It does not delete device rows.
 3. `003_enable_row_level_security.sql` turns on row level security, without policies, for every table. This closes Supabase's own data API to them; the backend connects as the tables' owner and is unaffected.
+4. `004_email_verification.sql` adds `users.email_verified_at` and the `email_verifications` table. Accounts made before it have no verified date and can still sign in.
 
 The backend also runs `CREATE TABLE/INDEX IF NOT EXISTS` statements and ensures `users.updated_at` at startup. It does **not** track applied migration versions. Apply future migration files explicitly, review them first, and retain backups appropriate to the environment.
 

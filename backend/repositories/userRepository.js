@@ -11,28 +11,15 @@ const mapUserRow = (row) => {
     email: row.email,
     passwordHash: row.password_hash,
     createdAt: row.created_at,
+    emailVerified: Boolean(row.email_verified_at),
   };
-};
-
-const createUser = async ({ name, email, passwordHash }) => {
-  const normalizedEmail = String(email).trim().toLowerCase();
-  const { rows } = await query(
-    `
-      INSERT INTO users (name, email, password_hash)
-      VALUES ($1, $2, $3)
-      RETURNING id, name, email, password_hash, created_at;
-    `,
-    [name.trim(), normalizedEmail, passwordHash]
-  );
-
-  return mapUserRow(rows[0]);
 };
 
 const findUserByEmail = async (email) => {
   const normalizedEmail = String(email).trim().toLowerCase();
   const { rows } = await query(
     `
-      SELECT id, name, email, password_hash, created_at
+      SELECT id, name, email, password_hash, created_at, email_verified_at
       FROM users
       WHERE email = $1
       LIMIT 1;
@@ -46,7 +33,7 @@ const findUserByEmail = async (email) => {
 const findUserById = async (id) => {
   const { rows } = await query(
     `
-      SELECT id, name, email, password_hash, created_at
+      SELECT id, name, email, password_hash, created_at, email_verified_at
       FROM users
       WHERE id = $1
       LIMIT 1;
@@ -57,51 +44,17 @@ const findUserById = async (id) => {
   return mapUserRow(rows[0]);
 };
 
-const updateUser = async (id, { name, email, passwordHash }) => {
-  const normalizedEmail = email ? String(email).trim().toLowerCase() : null;
-  const updates = [];
-  const values = [];
-  let paramIndex = 1;
-
-  if (name !== undefined) {
-    updates.push(`name = $${paramIndex++}`);
-    values.push(name.trim());
-  }
-
-  if (normalizedEmail) {
-    // Check if email is already taken by another user
-    const { rows } = await query(
-      `SELECT id FROM users WHERE email = $1 AND id != $2 LIMIT 1;`,
-      [normalizedEmail, id]
-    );
-    if (rows.length > 0) {
-      const error = new Error("An account with this email already exists");
-      error.status = 409;
-      throw error;
-    }
-    updates.push(`email = $${paramIndex++}`);
-    values.push(normalizedEmail);
-  }
-
-  if (passwordHash) {
-    updates.push(`password_hash = $${paramIndex++}`);
-    values.push(passwordHash);
-  }
-
-  if (updates.length === 0) {
-    return findUserById(id);
-  }
-
-  values.push(id);
+const updateUser = async (id, { name }) => {
+  if (name === undefined) return findUserById(id);
 
   const { rows } = await query(
     `
       UPDATE users
-      SET ${updates.join(", ")}, updated_at = NOW()
-      WHERE id = $${paramIndex}
-      RETURNING id, name, email, password_hash, created_at;
+      SET name = $2, updated_at = NOW()
+      WHERE id = $1
+      RETURNING id, name, email, password_hash, created_at, email_verified_at;
     `,
-    values
+    [id, name]
   );
 
   return mapUserRow(rows[0]);
@@ -118,7 +71,7 @@ const updatePasswordAndRevokeSessions = async (id, passwordHash) =>
         UPDATE users
         SET password_hash = $1, updated_at = NOW()
         WHERE id = $2
-        RETURNING id, name, email, password_hash, created_at;
+        RETURNING id, name, email, password_hash, created_at, email_verified_at;
       `,
       [passwordHash, id]
     );
@@ -130,4 +83,4 @@ const updatePasswordAndRevokeSessions = async (id, passwordHash) =>
     return mapUserRow(rows[0]);
   });
 
-export { createUser, findUserByEmail, findUserById, replacePasswordHash, updatePasswordAndRevokeSessions, updateUser };
+export { findUserByEmail, findUserById, replacePasswordHash, updatePasswordAndRevokeSessions, updateUser };

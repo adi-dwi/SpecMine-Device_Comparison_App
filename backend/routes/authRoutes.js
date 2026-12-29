@@ -9,6 +9,7 @@ import {
   registerUser,
   updateProfile,
 } from "../controllers/authController.js";
+import { confirmCode, requestVerification, resendCode } from "../controllers/verificationController.js";
 import protect from "../middleware/authMiddleware.js";
 
 const router = express.Router();
@@ -21,6 +22,9 @@ router.use((_req, res, next) => {
 
 router.post("/register", registerUser);
 router.post("/login", loginUser);
+router.post("/verification", protect, requestVerification);
+router.post("/verification/confirm", confirmCode);
+router.post("/verification/resend", resendCode);
 router.get("/me", protect, getCurrentUser);
 router.post("/logout", protect, logoutUser);
 router.put("/profile", protect, updateProfile);
