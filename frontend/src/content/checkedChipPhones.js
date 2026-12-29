@@ -1,6 +1,6 @@
 /**
  * Phones launched in 2023 or later, listed at up to Rs 30,000, whose chip was checked
- * against the maker's own page. The finder ranks only these by speed. Add a phone once
+ * against the maker's own page (POCO M6 Pro: its Flipkart listing). The finder ranks only these by speed. Add a phone once
  * its chip has been checked, and leave out names that could mean two different phones.
  */
 export const CHECKED_CHIP_PHONES = [
