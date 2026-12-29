@@ -58,6 +58,7 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   await page.getByLabel("Name").fill("Browser Tester");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Password", { exact: true }).fill("SpecMineBrowserTest2026!");
+  await page.getByLabel("Confirm Password", { exact: true }).fill("SpecMineBrowserTest2026!");
   await page.getByRole("button", { name: "Register" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: "What do you need it for?" })).toBeVisible();
@@ -289,9 +290,14 @@ test("accounts are protected from sign-up to sign-out", async ({ page, browser }
   await page.getByLabel("Name").fill("Meera Iyer");
   await page.getByLabel("Email").fill(email);
   await passwordField().fill("Password@123");
+  await page.getByLabel("Confirm Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Register" }).click();
+  await expect(page.getByRole("alert")).toContainText("Passwords do not match");
+  await page.getByLabel("Confirm Password", { exact: true }).fill("Password@123");
   await page.getByRole("button", { name: "Register" }).click();
   await expect(page.getByRole("alert")).toContainText("too easy to guess");
   await passwordField().fill(password);
+  await page.getByLabel("Confirm Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Show password" }).click();
   await expect(passwordField()).toHaveAttribute("type", "text");
   await page.getByRole("button", { name: "Register" }).click();

@@ -60,6 +60,24 @@ test("signing in upgrades an older password hash and ends the browser's previous
   assert.ok(queries.some(({ sql }) => sql.includes("SET revoked_at") && sql.includes("token_hash = $1")));
 });
 
+test("a wrong password on an older hash costs as much as an unknown email", async (t) => {
+  const salt = "0123456789abcdef0123456789abcdef";
+  const olderHash = `scrypt:${salt}:${crypto.scryptSync(PASSWORD, salt, 64).toString("hex")}`;
+  const { user } = mockAccount(t, olderHash, "older");
+  const { send } = await startServer(t);
+  const costs = [];
+  const { scrypt } = crypto;
+  t.mock.method(crypto, "scrypt", (password, saltValue, length, options, callback) => {
+    costs.push(options.N * options.p);
+    return scrypt(password, saltValue, length, options, callback);
+  });
+
+  assert.equal((await send("POST", "/login", { email: "nobody@example.com", password: "wrong password" })).status, 401);
+  const unknownEmailCost = Math.max(...costs.splice(0));
+  assert.equal((await send("POST", "/login", { email: user.email, password: "wrong password" })).status, 401);
+  assert.ok(costs.reduce((sum, cost) => sum + cost, 0) >= unknownEmailCost);
+});
+
 test("password guesses against one account stop at ten, whatever address they come from", async (t) => {
   const { user } = mockAccount(t, await hashPassword(PASSWORD), "guessed");
   const { sendFrom } = await startServer(t);

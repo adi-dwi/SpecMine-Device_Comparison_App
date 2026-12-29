@@ -40,6 +40,7 @@ const AuthPage = ({ mode = "login" }) => {
     name: "",
     email: "",
     password: "",
+    confirmPassword: "",
   });
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -61,11 +62,21 @@ const AuthPage = ({ mode = "login" }) => {
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
+
+    if (isRegisterPage && formData.password !== formData.confirmPassword) {
+      setError("Passwords do not match");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      if (mode === "register") {
-        await register(formData);
+      if (isRegisterPage) {
+        await register({
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+        });
       } else {
         await login({
           email: formData.email,
@@ -178,6 +189,18 @@ const AuthPage = ({ mode = "login" }) => {
             placeholder={isRegisterPage ? "At least 8 characters" : "Your password"}
             hint={isRegisterPage ? "Avoid common passwords and your own name or email." : undefined}
           />
+
+          {isRegisterPage ? (
+            <PasswordField
+              required
+              label="Confirm Password"
+              name="confirmPassword"
+              value={formData.confirmPassword}
+              onChange={handleChange}
+              autoComplete="new-password"
+              placeholder="Type your password again"
+            />
+          ) : null}
 
           {error ? <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">{error}</p> : null}
 
