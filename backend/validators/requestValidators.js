@@ -65,6 +65,13 @@ const validateLoginPayload = (input) => {
   return { email, password };
 };
 
+const validateCodePayload = (input) => {
+  const body = getBodyObject(input);
+  const code = readString(body, "code", "Code", { required: true, max: 20 }).replace(/\s/g, "");
+  if (!/^\d{6}$/.test(code)) fail("Enter the six digits from the email");
+  return { verificationId: validateUuid(body.verificationId, "Verification ID"), code };
+};
+
 const validateProfilePayload = (input) => {
   const body = getBodyObject(input);
   const name = readString(body, "name", "Name", { max: 80 });
@@ -154,6 +161,7 @@ const getComparableCategory = (device) => {
 
 export {
   getComparableCategory,
+  validateCodePayload,
   validateComparisonPayload,
   validateDeviceId,
   validateLoginPayload,

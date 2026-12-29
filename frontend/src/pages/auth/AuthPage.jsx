@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { FiArrowRight, FiMail, FiUser } from "react-icons/fi";
 import PasswordField from "../../components/PasswordField";
+import { registerUser } from "../../Api/authApi";
 import { useAuth } from "../../context/useAuth";
 import { getRedirectPath } from "../../utils/authRedirect";
+import VerifyCodeForm from "./VerifyCodeForm";
 
 const AUTH_TOAST_STORAGE_KEY = "auth_toast";
 
@@ -35,7 +37,7 @@ const registerBenefits = [
 const AuthPage = ({ mode = "login" }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, isLoading, login, register } = useAuth();
+  const { isAuthenticated, isLoading, login, confirmRegistration } = useAuth();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -44,6 +46,7 @@ const AuthPage = ({ mode = "login" }) => {
   });
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [verification, setVerification] = useState(null);
 
   const copy = formCopy[mode];
   const redirectTo = getRedirectPath(location.state?.from);
@@ -59,6 +62,23 @@ const AuthPage = ({ mode = "login" }) => {
     setFormData((current) => ({ ...current, [name]: value }));
   };
 
+  const finishLogin = () => {
+    window.sessionStorage.setItem(
+      AUTH_TOAST_STORAGE_KEY,
+      JSON.stringify({
+        type: "login",
+        message: `Logged in as ${formData.name || formData.email || "your account"}.`,
+        expiresAt: Date.now() + 2500,
+      }),
+    );
+    navigate(redirectTo, { replace: true });
+  };
+
+  const handleConfirm = async (payload) => {
+    await confirmRegistration(payload);
+    finishLogin();
+  };
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setError("");
@@ -72,30 +92,19 @@ const AuthPage = ({ mode = "login" }) => {
 
     try {
       if (isRegisterPage) {
-        await register({
+        const data = await registerUser({
           name: formData.name,
           email: formData.email,
           password: formData.password,
         });
+        setVerification(data.verification);
       } else {
         await login({
           email: formData.email,
           password: formData.password,
         });
+        finishLogin();
       }
-
-      if (typeof window !== "undefined") {
-        window.sessionStorage.setItem(
-          AUTH_TOAST_STORAGE_KEY,
-          JSON.stringify({
-            type: "login",
-            message: `Logged in as ${formData.name || formData.email || "your account"}.`,
-            expiresAt: Date.now() + 2500,
-          }),
-        );
-      }
-
-      navigate(redirectTo, { replace: true });
     } catch (submitError) {
       setError(submitError.message);
     } finally {
@@ -123,6 +132,14 @@ const AuthPage = ({ mode = "login" }) => {
       ) : null}
 
       <div className="rounded-3xl border border-slate-200 bg-white p-8 shadow-sm dark:border-slate-700 dark:bg-slate-800/60">
+        {isRegisterPage && verification ? (
+          <VerifyCodeForm
+            verification={verification}
+            onConfirm={handleConfirm}
+            onCancel={() => setVerification(null)}
+            cancelLabel="Change my details"
+          />
+        ) : (
         <form className="space-y-5" onSubmit={handleSubmit}>
           <div>
             <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100">{copy.button}</h2>
@@ -213,6 +230,7 @@ const AuthPage = ({ mode = "login" }) => {
             <FiArrowRight />
           </button>
         </form>
+        )}
       </div>
     </section>
   );

@@ -1,9 +1,30 @@
+const http = require("http");
 const { test, expect } = require("@playwright/test");
 
 const apiURL = process.env.SPECMINE_E2E_API_URL || "http://127.0.0.1:18000";
 const apiOrigin = new URL(apiURL).origin;
 
+// Stands in for the email service. Start the API with BREVO_API_KEY and EMAIL_FROM
+// set to anything, and BREVO_API_URL=http://127.0.0.1:18025.
+const sentCodes = new Map();
+const mailServer = http.createServer((request, response) => {
+  let body = "";
+  request.on("data", (chunk) => { body += chunk; });
+  request.on("end", () => {
+    const { to, textContent } = JSON.parse(body);
+    sentCodes.set(to[0].email, textContent.match(/\b\d{6}\b/)[0]);
+    response.writeHead(201, { "Content-Type": "application/json" }).end("{}");
+  });
+});
+const enterCode = async (page, email) => {
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await page.getByLabel("Code", { exact: true }).fill(sentCodes.get(email));
+  await page.getByRole("button", { name: "Verify email" }).click();
+};
+test.afterAll(() => new Promise((resolve) => mailServer.close(resolve)));
+
 test.beforeAll(async () => {
+  await new Promise((resolve, reject) => mailServer.once("error", reject).listen(18025, "127.0.0.1", resolve));
   const response = await fetch(`${apiURL}/api/health`);
   if (!response.ok) throw new Error(`Local SpecMine API health check returned ${response.status}`);
 });
@@ -60,6 +81,7 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   await page.getByLabel("Password", { exact: true }).fill("SpecMineBrowserTest2026!");
   await page.getByLabel("Confirm Password", { exact: true }).fill("SpecMineBrowserTest2026!");
   await page.getByRole("button", { name: "Register" }).click();
+  await enterCode(page, email);
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: "What do you need it for?" })).toBeVisible();
   await waitForApi();
@@ -301,6 +323,11 @@ test("accounts are protected from sign-up to sign-out", async ({ page, browser }
   await page.getByRole("button", { name: "Show password" }).click();
   await expect(passwordField()).toHaveAttribute("type", "text");
   await page.getByRole("button", { name: "Register" }).click();
+  await expect(page.getByRole("button", { name: /Send a new code in/ })).toBeDisabled();
+  await page.getByLabel("Code", { exact: true }).fill(sentCodes.get(email) === "000000" ? "111111" : "000000");
+  await page.getByRole("button", { name: "Verify email" }).click();
+  await expect(page.getByRole("alert")).toContainText("That code isn't right");
+  await enterCode(page, email);
   await expect(page).toHaveURL(/\/$/);
 
   // A second browser is sent to the login page and back to the page it asked for.
@@ -330,7 +357,9 @@ test("accounts are protected from sign-up to sign-out", async ({ page, browser }
   await expect(page.getByText("Current password is incorrect")).toBeVisible();
   await page.getByLabel("Current Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Save Changes" }).click();
-  await expect(page.getByText("Profile updated successfully")).toBeVisible();
+  await enterCode(page, newEmail);
+  await expect(page.getByText("Email address verified")).toBeVisible();
+  await expect(page.getByLabel("Email")).toHaveValue(newEmail);
 
   await page.getByRole("button", { name: "Password", exact: true }).click();
   await page.getByLabel("Current Password", { exact: true }).fill(password);

@@ -20,7 +20,7 @@ const createAuthRequest = async (path, body, token, methodOverride) => {
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  if (path === "/login" || path === "/register") {
+  if (path === "/login" || path === "/verification/confirm") {
     headers["X-Session-Mode"] = "cookie";
   }
 
@@ -51,10 +51,15 @@ const verifyCookieSession = async () => {
   }
 };
 
-const registerUser = async (payload) => {
-  await createAuthRequest("/register", payload);
+// Sends a code; the account exists only after confirmRegistration.
+const registerUser = (payload) => createAuthRequest("/register", payload);
+const confirmCode = (payload) => createAuthRequest("/verification/confirm", payload);
+const confirmRegistration = async (payload) => {
+  await confirmCode(payload);
   return verifyCookieSession();
 };
+const requestEmailCode = () => createAuthRequest("/verification", {});
+const resendCode = (payload) => createAuthRequest("/verification/resend", payload);
 const loginUser = async (payload) => {
   await createAuthRequest("/login", payload);
   return verifyCookieSession();
@@ -66,4 +71,17 @@ const logoutUser = (token) => createAuthRequest("/logout", {}, token);
 const getSessions = () => createAuthRequest("/sessions");
 const logoutOtherSessions = () => createAuthRequest("/sessions/others", null, undefined, "DELETE");
 
-export { changePassword, getCurrentUser, getSessions, loginUser, logoutOtherSessions, logoutUser, registerUser, updateProfile };
+export {
+  changePassword,
+  confirmCode,
+  confirmRegistration,
+  getCurrentUser,
+  getSessions,
+  loginUser,
+  logoutOtherSessions,
+  logoutUser,
+  registerUser,
+  requestEmailCode,
+  resendCode,
+  updateProfile,
+};

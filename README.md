@@ -137,11 +137,14 @@ See [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) for request parameters, va
 | GET | `/api/devices/brands?category=phones` | No | Brand options for a device category |
 | GET | `/api/devices/:id` | No | One device with a data envelope |
 | GET | `/api/devices/:id/similar` | No | Up to four close matches in the same category |
-| POST | `/api/auth/register` | No | Register; legacy clients receive a token, cookie-mode clients receive an HttpOnly session cookie |
+| POST | `/api/auth/register` | No | Check the details and email a six-digit code |
+| POST | `/api/auth/verification/confirm` | No | Enter the code; a new account is created and signed in, with a token for legacy clients or an HttpOnly cookie in cookie mode |
+| POST | `/api/auth/verification/resend` | No | Email a new code |
+| POST | `/api/auth/verification` | Yes (Cookie or Bearer) | Email a code to verify an existing account |
 | POST | `/api/auth/login` | No | Login; legacy clients receive a token, cookie-mode clients receive an HttpOnly session cookie |
 | GET | `/api/auth/me` | Yes (Cookie or Bearer) | Current user with a data envelope |
 | POST | `/api/auth/logout` | Yes (Cookie or Bearer) | Revoke current session; returns 204 |
-| PUT | `/api/auth/profile` | Yes (Cookie or Bearer) | Update account name/email; a new email needs the current password |
+| PUT | `/api/auth/profile` | Yes (Cookie or Bearer) | Update account name/email; a new email needs the current password and a code sent to it |
 | PUT | `/api/auth/password` | Yes (Cookie or Bearer) | Change password and revoke sessions |
 | GET | `/api/auth/sessions` | Yes (Cookie or Bearer) | List the account's active sessions |
 | DELETE | `/api/auth/sessions/others` | Yes (Cookie or Bearer) | Sign out every session but the current one |
@@ -166,6 +169,7 @@ The frontend uses cookie mode and does not persist bearer tokens in browser stor
 | `PGPASSWORD` | PostgreSQL password |
 | `PG_SSL` | SSL preference: `true`/`false` (default `false`; set `true` for Supabase) |
 | `PG_SSL_CA` | Optional PEM CA certificate for hosted PostgreSQL providers using a private certificate authority; TLS certificates are verified when `PG_SSL=true`. Real line breaks and literal `\n` both work |
+| `BREVO_API_KEY`, `EMAIL_FROM` | [Brevo](https://www.brevo.com) API key and verified sender for the email codes. Registration needs both in production; in development, emails are printed in the console without them |
 | `AUTO_SEED_DB` | Optional local seed from `db.json` when the table is empty (default `false`; production startup seeding is prohibited) |
 | `SEED_REPLACE_CONFIRM` | Must equal `replace-device-catalog` to run the destructive catalog replacement script; leave unset otherwise |
 
@@ -214,6 +218,7 @@ The [`vercel.json`](vercel.json) file handles SPA routing (filesystem-first, the
   - start command: `npm start`
 - Set these environment variables in Render:
   - `DATABASE_URL`
+  - `BREVO_API_KEY` and `EMAIL_FROM`
   - `CORS_ORIGIN`
   - `PG_SSL=true`
   - `AUTO_SEED_DB=false`
@@ -269,7 +274,7 @@ These instructions describe repository configuration; no live Vercel, Render, or
 
 ## Database Schema
 
-The database contains `devices`, `users`, `user_sessions`, `user_favorites`, and `saved_comparisons`. See [DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) for columns, foreign keys, indexes, migration behavior, and seed safety. Apply numbered SQL migrations in order before deploying. The backend performs idempotent startup table/index setup but does not track migration versions.
+The database contains `devices`, `users`, `user_sessions`, `email_verifications`, `user_favorites`, and `saved_comparisons`. See [DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) for columns, foreign keys, indexes, migration behavior, and seed safety. Apply numbered SQL migrations in order before deploying. The backend performs idempotent startup table/index setup but does not track migration versions.
 
 ## Key Design Decisions
 

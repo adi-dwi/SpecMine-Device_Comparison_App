@@ -4,7 +4,8 @@ import {
   getCurrentUser,
   loginUser as loginRequest,
   logoutUser as logoutRequest,
-  registerUser as registerRequest,
+  confirmCode as confirmCodeRequest,
+  confirmRegistration as confirmRegistrationRequest,
   updateProfile as updateProfileRequest,
   changePassword as changePasswordRequest,
 } from "../Api/authApi";
@@ -53,10 +54,14 @@ export const AuthProvider = ({ children }) => {
     return { user: data.user };
   };
 
-  const register = async (payload) => {
-    const data = await registerRequest(payload);
+  const confirmRegistration = async (payload) => {
+    const data = await confirmRegistrationRequest(payload);
     setUser(data.user);
-    return { user: data.user };
+  };
+
+  const confirmEmail = async (payload) => {
+    const data = await confirmCodeRequest(payload);
+    setUser(data.user);
   };
 
   const logout = async () => {
@@ -89,7 +94,8 @@ export const AuthProvider = ({ children }) => {
         isAuthenticated: Boolean(user),
         isLoading,
         login,
-        register,
+        confirmRegistration,
+        confirmEmail,
         logout,
         updateProfile,
         changePassword,
