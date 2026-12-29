@@ -60,7 +60,13 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async () => {
-    await logoutRequest().catch(() => {});
+    try {
+      await logoutRequest();
+    } catch (error) {
+      // A 401 means the session had already ended. After any other failure it is
+      // still active, so the visitor must not be told they are signed out.
+      if (error.status !== 401) throw error;
+    }
     setUser(null);
   };
 

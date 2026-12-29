@@ -215,7 +215,7 @@ test("session refreshes do not consume the auth mutation budget", async (t) => {
       loginResponses.push(await fetch(`${baseUrl}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-Forwarded-For": "192.0.2.42" },
-        body: JSON.stringify({ email: "missing@example.com", password: "wrong-password" }),
+        body: JSON.stringify({ email: `missing-${i}@example.com`, password: "wrong-password" }),
       }));
     }
 

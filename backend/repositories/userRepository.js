@@ -107,6 +107,10 @@ const updateUser = async (id, { name, email, passwordHash }) => {
   return mapUserRow(rows[0]);
 };
 
+// Skips the write if the password was changed in the meantime.
+const replacePasswordHash = (id, oldHash, newHash) =>
+  query("UPDATE users SET password_hash = $3 WHERE id = $1 AND password_hash = $2", [id, oldHash, newHash]);
+
 const updatePasswordAndRevokeSessions = async (id, passwordHash) =>
   withTransaction(async (client) => {
     const { rows } = await client.query(
@@ -126,4 +130,4 @@ const updatePasswordAndRevokeSessions = async (id, passwordHash) =>
     return mapUserRow(rows[0]);
   });
 
-export { createUser, findUserByEmail, findUserById, updatePasswordAndRevokeSessions, updateUser };
+export { createUser, findUserByEmail, findUserById, replacePasswordHash, updatePasswordAndRevokeSessions, updateUser };

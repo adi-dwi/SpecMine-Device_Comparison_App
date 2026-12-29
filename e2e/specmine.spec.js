@@ -55,9 +55,9 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
 
   const email = `playwright-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`;
   await page.goto("/register");
-  await page.getByLabel("Name").fill("SpecMine Browser Test");
+  await page.getByLabel("Name").fill("Browser Tester");
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password").fill("SpecMineBrowserTest2026!");
+  await page.getByLabel("Password", { exact: true }).fill("SpecMineBrowserTest2026!");
   await page.getByRole("button", { name: "Register" }).click();
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: "What do you need it for?" })).toBeVisible();
@@ -269,4 +269,74 @@ test("ranking by speed says which phones it covers", async ({ page }) => {
 
   await page.getByRole("button", { name: "Tablet", exact: true }).click();
   await expect(page.getByRole("button", { name: "Fast for apps and games" })).toHaveCount(0);
+});
+
+test("accounts are protected from sign-up to sign-out", async ({ page, browser }, testInfo) => {
+  // The API allows 20 account changes in 15 minutes, too few to run this in every browser.
+  test.skip(testInfo.project.name !== "chromium-desktop", "Runs once to stay within the account rate limit");
+  const email = `account-${Date.now()}-${Math.random().toString(16).slice(2)}@example.test`;
+  const newEmail = `new-${email}`;
+  const password = "river-otter-lamp";
+  const newPassword = "copper-kite-window";
+  const passwordField = (scope = page) => scope.getByLabel("Password", { exact: true });
+  const signIn = async (scope, address, secret) => {
+    await scope.getByLabel("Email").fill(address);
+    await passwordField(scope).fill(secret);
+    await scope.getByRole("button", { name: "Login" }).click();
+  };
+
+  await page.goto("/register");
+  await page.getByLabel("Name").fill("Meera Iyer");
+  await page.getByLabel("Email").fill(email);
+  await passwordField().fill("Password@123");
+  await page.getByRole("button", { name: "Register" }).click();
+  await expect(page.getByRole("alert")).toContainText("too easy to guess");
+  await passwordField().fill(password);
+  await page.getByRole("button", { name: "Show password" }).click();
+  await expect(passwordField()).toHaveAttribute("type", "text");
+  await page.getByRole("button", { name: "Register" }).click();
+  await expect(page).toHaveURL(/\/$/);
+
+  // A second browser is sent to the login page and back to the page it asked for.
+  const otherContext = await browser.newContext({ baseURL: new URL(page.url()).origin });
+  const other = await otherContext.newPage();
+  await other.goto("/profile");
+  await expect(other).toHaveURL(/\/login$/);
+  await signIn(other, email, password);
+  await expect(other).toHaveURL(/\/profile$/);
+
+  await page.goto("/profile");
+  await page.getByRole("button", { name: "Sessions" }).click();
+  await expect(page.getByText("Another browser")).toBeVisible();
+  await page.getByRole("button", { name: "Sign out everywhere else" }).click();
+  await expect(page.getByRole("status")).toContainText("Signed out everywhere else");
+  await expect(page.getByText("Another browser")).toHaveCount(0);
+  await expect(page.getByText("This browser")).toBeVisible();
+  await other.reload();
+  await expect(other).toHaveURL(/\/login$/);
+  await otherContext.close();
+
+  await page.getByRole("button", { name: "Profile", exact: true }).click();
+  await expect(page.getByLabel("Current Password", { exact: true })).toHaveCount(0);
+  await page.getByLabel("Email").fill(newEmail);
+  await page.getByLabel("Current Password", { exact: true }).fill("not the password");
+  await page.getByRole("button", { name: "Save Changes" }).click();
+  await expect(page.getByText("Current password is incorrect")).toBeVisible();
+  await page.getByLabel("Current Password", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Save Changes" }).click();
+  await expect(page.getByText("Profile updated successfully")).toBeVisible();
+
+  await page.getByRole("button", { name: "Password", exact: true }).click();
+  await page.getByLabel("Current Password", { exact: true }).fill(password);
+  await page.getByLabel("New Password", { exact: true }).fill(newPassword);
+  await page.getByLabel("Confirm New Password", { exact: true }).fill(newPassword);
+  await page.getByRole("button", { name: "Change Password" }).click();
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByRole("status")).toContainText("Password changed");
+
+  await signIn(page, newEmail, password);
+  await expect(page.getByRole("alert")).toContainText("Invalid email or password");
+  await signIn(page, newEmail, newPassword);
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page).not.toHaveURL(/\/login$/);
 });

@@ -33,7 +33,7 @@ const protect = async (req, res, next) => {
     if (!user) {
       res.status(401);
       if (sessionSource === "cookie") clearSessionCookie(res);
-      throw new Error("User not found for this token");
+      throw new Error("Your session has ended. Sign in again.");
     }
 
     req.user = user;

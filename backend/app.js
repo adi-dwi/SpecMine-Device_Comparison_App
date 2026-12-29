@@ -38,7 +38,7 @@ const corsOptions = {
 const authMutationRateLimit = createRateLimit({ windowMs: 15 * 60_000, max: 20, keyPrefix: "auth" });
 const authSessionRateLimit = createRateLimit({ windowMs: 60_000, max: 120, keyPrefix: "auth-session" });
 const authRateLimit = (req, res, next) => {
-  const isSessionRead = req.method === "GET" && req.path === "/me";
+  const isSessionRead = req.method === "GET";
   return (isSessionRead ? authSessionRateLimit : authMutationRateLimit)(req, res, next);
 };
 

@@ -59,11 +59,11 @@ The JSONB payload preserves category-specific attributes while flat columns supp
 
 ### `users`
 
-`id BIGINT` identity primary key; required `name`, unique required `email`, required `password_hash`, and required `created_at`/`updated_at` timestamps. Password hashes are generated with Node's `scrypt`; plaintext passwords are not stored.
+`id BIGINT` identity primary key; required `name`, unique required `email`, required `password_hash`, and required `created_at`/`updated_at` timestamps. Password hashes are generated with Node's `scrypt` and stored as `scrypt:N:r:p:salt:key`; plaintext passwords are not stored. Hashes in the older `scrypt:salt:key` form still work and are replaced at the next login.
 
 ### `user_sessions`
 
-UUID primary key, user foreign key with `ON DELETE CASCADE`, unique token hash, expiration, optional revocation timestamp, and creation timestamp. Only opaque bearer-token hashes are stored.
+UUID primary key, user foreign key with `ON DELETE CASCADE`, unique token hash, expiration, optional revocation timestamp, and creation timestamp. Only opaque bearer-token hashes are stored. A user's expired and revoked rows are deleted when they next sign in.
 
 ### `user_favorites`
 
@@ -87,6 +87,7 @@ The existing catalog search uses substring `ILIKE`, and RAM/year sorting extract
 
 1. `001_initial_schema.sql` creates the current tables, common flat device fields, and baseline indexes for a fresh database.
 2. `002_reconcile_legacy_device_schema.sql` is idempotent for legacy deployments: it adds missing flat fields and `payload`, backfills only rows whose payload is null from their existing columns, then enforces `payload NOT NULL`. It does not delete device rows.
+3. `003_enable_row_level_security.sql` turns on row level security, without policies, for every table. This closes Supabase's own data API to them; the backend connects as the tables' owner and is unaffected.
 
 The backend also runs `CREATE TABLE/INDEX IF NOT EXISTS` statements and ensures `users.updated_at` at startup. It does **not** track applied migration versions. Apply future migration files explicitly, review them first, and retain backups appropriate to the environment.
 

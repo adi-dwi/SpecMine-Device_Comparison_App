@@ -12,7 +12,7 @@ const parseJsonResponse = async (response) => {
   return data.data ?? data;
 };
 
-const createAuthRequest = async (path, body, token) => {
+const createAuthRequest = async (path, body, token, methodOverride) => {
   const headers = {
     "Content-Type": "application/json",
   };
@@ -24,11 +24,11 @@ const createAuthRequest = async (path, body, token) => {
     headers["X-Session-Mode"] = "cookie";
   }
 
-  const method = body
+  const method = methodOverride ?? (body
     ? path === "/profile" || path === "/password"
       ? "PUT"
       : "POST"
-    : "GET";
+    : "GET");
 
   const response = await fetch(getApiUrl(`/api/auth${path}`), {
     method,
@@ -63,5 +63,7 @@ const getCurrentUser = (token) => createAuthRequest("/me", null, token);
 const updateProfile = (payload, token) => createAuthRequest("/profile", payload, token);
 const changePassword = (payload, token) => createAuthRequest("/password", payload, token);
 const logoutUser = (token) => createAuthRequest("/logout", {}, token);
+const getSessions = () => createAuthRequest("/sessions");
+const logoutOtherSessions = () => createAuthRequest("/sessions/others", null, undefined, "DELETE");
 
-export { getCurrentUser, loginUser, logoutUser, registerUser, updateProfile, changePassword };
+export { changePassword, getCurrentUser, getSessions, loginUser, logoutOtherSessions, logoutUser, registerUser, updateProfile };

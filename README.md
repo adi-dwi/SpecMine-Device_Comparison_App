@@ -98,7 +98,7 @@ The frontend uses the same `/api` paths in development and production. Vite prox
    ```bash
    cp backend/.env.example backend/.env
    ```
-   Configure `backend/.env` with your PostgreSQL credentials. The active auth flow uses database-backed sessions; `JWT_SECRET` is only referenced by an unused legacy helper. By default, the server connects via `host: localhost`, `port: 5432`, `user: postgres`, and `database: compare_devices`. Set `PGPASSWORD` to your local Postgres password.
+   Configure `backend/.env` with your PostgreSQL credentials. By default, the server connects via `host: localhost`, `port: 5432`, `user: postgres`, and `database: compare_devices`. Set `PGPASSWORD` to your local Postgres password.
 
 6. **Set up the database:**
    - Apply the SQL files in [`supabase/migrations`](supabase/migrations) in numeric order before starting the application.
@@ -141,8 +141,10 @@ See [API_DOCUMENTATION.md](docs/API_DOCUMENTATION.md) for request parameters, va
 | POST | `/api/auth/login` | No | Login; legacy clients receive a token, cookie-mode clients receive an HttpOnly session cookie |
 | GET | `/api/auth/me` | Yes (Cookie or Bearer) | Current user with a data envelope |
 | POST | `/api/auth/logout` | Yes (Cookie or Bearer) | Revoke current session; returns 204 |
-| PUT | `/api/auth/profile` | Yes (Cookie or Bearer) | Update account name/email |
+| PUT | `/api/auth/profile` | Yes (Cookie or Bearer) | Update account name/email; a new email needs the current password |
 | PUT | `/api/auth/password` | Yes (Cookie or Bearer) | Change password and revoke sessions |
+| GET | `/api/auth/sessions` | Yes (Cookie or Bearer) | List the account's active sessions |
+| DELETE | `/api/auth/sessions/others` | Yes (Cookie or Bearer) | Sign out every session but the current one |
 | GET/POST/DELETE | `/api/library/favorites[/:deviceId]` | Yes (Cookie or Bearer) | List, add, remove favorites |
 | GET/POST/DELETE | `/api/library/comparisons[/:comparisonId]` | Yes (Cookie or Bearer) | List, save, remove comparisons |
 
@@ -156,7 +158,6 @@ The frontend uses cookie mode and does not persist bearer tokens in browser stor
 |---|---|
 | `PORT` | Backend server port (default `8000`) |
 | `CORS_ORIGIN` | Comma-separated allowed origins; exact production origins are preferred |
-| `JWT_SECRET` | Legacy custom JWT helper only; not used by active authentication routes |
 | `DATABASE_URL` | PostgreSQL connection string (preferred for production) |
 | `PGHOST` | PostgreSQL host (if not using `DATABASE_URL`) |
 | `PGPORT` | PostgreSQL port (default `5432`) |
@@ -187,7 +188,6 @@ Deploy the entire project as a single Vercel site. The frontend builds from `fro
 - **Environment variables (Vercel):**
   - `VITE_API_BASE_URL` — leave empty (same-origin)
   - `DATABASE_URL` — Supabase connection string
-  - `JWT_SECRET` — optional; referenced only by an unused legacy helper, not active authentication
   - `CORS_ORIGIN` — your Vercel URL(s)
   - `PG_SSL=true`
   - `AUTO_SEED_DB=false`
@@ -214,7 +214,6 @@ The [`vercel.json`](vercel.json) file handles SPA routing (filesystem-first, the
   - start command: `npm start`
 - Set these environment variables in Render:
   - `DATABASE_URL`
-  - `JWT_SECRET` (optional legacy helper; not used by active authentication)
   - `CORS_ORIGIN`
   - `PG_SSL=true`
   - `AUTO_SEED_DB=false`
@@ -276,8 +275,8 @@ The database contains `devices`, `users`, `user_sessions`, `user_favorites`, and
 
 - **Device storage:** Common fields and legacy flat specification columns are retained alongside the JSONB `payload`. Migration 002 backfills payloads from existing flat fields without deleting catalog rows.
 - **Defense-in-depth null handling:** Both backend and frontend filter out null/non-object devices, preventing crashes from bad data.
-- **Database-backed sessions:** The active auth flow stores only hashes of opaque bearer tokens. A custom JWT utility remains in the repository but is not used by active auth routes.
-- **scrypt password hashing:** Uses Node's built-in `crypto.scrypt` instead of bcrypt, avoiding native dependencies.
+- **Database-backed sessions:** The database stores only hashes of random session tokens, so a session can be ended at once, which a signed token would not allow.
+- **scrypt password hashing:** Uses Node's built-in `crypto.scrypt` instead of bcrypt, avoiding native dependencies. Each hash records its cost settings, and older hashes are upgraded at the next login.
 - **SSL fallback:** The database connection automatically retries with SSL enabled/disabled if the initial connection fails due to SSL mismatch.
 - **Heuristic processor scoring:** The compare logic uses a custom scoring algorithm for processor names (Apple, Snapdragon, Dimensity, Exynos, Tensor) to enable "best processor" highlighting.
 - **Split deployment support:** The project supports both same-origin deployment (Vercel serverless via `api/[...path].js`) and split deployment (frontend on Vercel, backend on Render).

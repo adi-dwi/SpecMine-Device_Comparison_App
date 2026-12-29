@@ -142,16 +142,20 @@ The `devices` table stores common query fields (`id`, `brand`, `model`, `categor
 ### Authentication flow
 
 1. User registers or logs in with email and password.
-2. Password verification uses Node's `scrypt` and timing-safe comparison.
-3. The server creates a random opaque token, stores only its hash in `user_sessions`, and returns the token to the client.
-4. The client sends `Authorization: Bearer <token>` for protected calls.
+2. Password verification uses Node's `scrypt` and timing-safe comparison. An unknown email takes as long to reject as a wrong password.
+3. The server creates a random opaque token, stores only its hash in `user_sessions`, and sets it as an HttpOnly cookie that page scripts can't read.
+4. The browser sends the cookie with protected calls. The API also accepts `Authorization: Bearer <token>` from other clients.
 5. Middleware hashes the submitted token, checks expiry/revocation, and attaches the user to the request.
-6. Logout marks that session revoked. A password change revokes all sessions for the user.
+6. Logout marks that session revoked. A password change revokes all sessions for the user, and the profile page can sign out every other browser.
 
 ### Security controls already present
 
 - Parameterized SQL queries prevent SQL injection.
-- Passwords use salted scrypt hashes.
+- Passwords use salted scrypt hashes that record their cost settings, so the cost can be raised without resetting anyone's password.
+- Common passwords and ones based on the person's name or email are rejected.
+- Password attempts are limited per account as well as per address.
+- Changing the email address or password needs the current password.
+- Cookie-authenticated changes are accepted only from allowed origins, which blocks cross-site request forgery.
 - Session tokens are high-entropy and only hashed server-side.
 - Rate limits protect auth and API routes from basic abuse.
 - CORS is allow-listed.
@@ -162,7 +166,7 @@ The `devices` table stores common query fields (`id`, `brand`, `model`, `categor
 
 ### Honest improvement answer
 
-"For a cross-site production deployment, I would move the opaque session token from browser storage to Secure, HttpOnly, SameSite cookies and add CSRF protection. For multiple API instances, I would move the in-memory rate limiter to Redis."
+"I would add email verification and a password reset by email, and serve the API from the same site as the frontend so the session cookie is never treated as third-party. For multiple API instances, I would move the in-memory rate limiter to Redis."
 
 ## 9. Catalog and comparison logic
 
@@ -202,7 +206,7 @@ copy backend/.env.example backend/.env
 npm run dev
 ```
 
-Set `DATABASE_URL` for a hosted PostgreSQL/Supabase database, or provide the individual PostgreSQL variables. Use a long random `JWT_SECRET` if legacy JWT utilities are retained, and set a secure database password.
+Set `DATABASE_URL` for a hosted PostgreSQL/Supabase database, or provide the individual PostgreSQL variables. Set a secure database password.
 
 Useful commands:
 
@@ -259,7 +263,7 @@ Say this in an interview:
 
 ### What would you build next?
 
-"I would add HttpOnly cookie sessions with CSRF protection, PostgreSQL trigram/full-text search, integration tests with a disposable database, image optimization, accessibility audits, analytics events, and an ingestion pipeline for trusted device sources."
+"I would add email verification and password reset, PostgreSQL trigram/full-text search, integration tests with a disposable database, image optimization, accessibility audits, analytics events, and an ingestion pipeline for trusted device sources."
 
 ## 14. Demo script (about 3 minutes)
 
