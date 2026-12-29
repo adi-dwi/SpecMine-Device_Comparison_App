@@ -57,8 +57,10 @@ Cookie-authenticated state-changing requests must include an `Origin` that match
 |---|---|---|
 | `GET /api/auth/me` | — | `200` with `{ data: { user } }` |
 | `POST /api/auth/logout` | — | `204`; revokes the current session |
-| `PUT /api/auth/profile` | At least one of `name` (max 80 chars) or `email` (max 254, valid format) | `200` with updated user |
+| `PUT /api/auth/profile` | At least one of `name` (max 80 chars) or `email` (max 254, valid format); a new email also needs `currentPassword` | `200` with updated user |
 | `PUT /api/auth/password` | `{ currentPassword, newPassword }`; new password 8–128 chars | `200`; current user sessions are revoked |
+| `GET /api/auth/sessions` | — | `200` with `{ data: { sessions } }`; each has `id`, `createdAt`, `expiresAt`, and `isCurrent` |
+| `DELETE /api/auth/sessions/others` | — | `204`; revokes every session but the current one |
 | `GET /api/library/favorites` | — | `200` with favorite device records |
 | `POST /api/library/favorites/:deviceId` | — | `201`; unknown device returns `404` |
 | `DELETE /api/library/favorites/:deviceId` | — | `204` |
@@ -66,10 +68,10 @@ Cookie-authenticated state-changing requests must include an `Origin` that match
 | `POST /api/library/comparisons` | `{ name?, deviceIds }`; 2–3 unique IDs, name max 80 chars | `201`; devices must exist and share a category |
 | `DELETE /api/library/comparisons/:comparisonId` | UUID in path | `204` |
 
-Registration requires a name (max 80), valid email, and password of 8–128 characters. Login accepts existing passwords from 1–128 characters to avoid locking out older accounts.
+Registration requires a name (max 80), valid email, and password of 8–128 characters. New passwords are rejected when they are common, such as `Password@123`, or based on the person's name or email. Login accepts existing passwords from 1–128 characters to avoid locking out older accounts.
 
 ## Error and rate-limit behavior
 
 Typical status codes are `400` validation, `401` authentication, `403` authorization/CORS, `404` missing resource, `409` uniqueness or reference conflict, `429` rate limit, and `500` unexpected server failure. Error responses include a request ID for log correlation. Internal exception details are not returned for `500` responses.
 
-Rate limits are process-local: devices and library have a per-IP limit of 120 requests per minute; auth has a limit of 20 requests per 15 minutes. A rate-limit response includes `message`, `code: "RATE_LIMITED"`, and `requestId`. Deployments with multiple backend instances should use shared rate-limit storage before relying on a global limit.
+Rate limits are process-local: devices and library have a per-IP limit of 120 requests per minute; auth changes have a limit of 20 requests per 15 minutes, and auth reads 120 per minute. Login also allows 10 password attempts per account in 15 minutes from any address, whether or not the account exists; a correct password resets the count. Confirming a password while signed in has its own limit of 10. A rate-limit response includes `message`, `code: "RATE_LIMITED"`, and `requestId`. Deployments with multiple backend instances should use shared rate-limit storage before relying on a global limit.

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { FiBookmark, FiHeart, FiTrash2 } from "react-icons/fi";
 import { useAuth } from "../context/useAuth";
 import { getLibrary, removeComparison, removeFavorite } from "../Api/libraryApi";
@@ -7,9 +7,9 @@ import { getDeviceById } from "../services/deviceServices";
 import { getDeviceName } from "../utils/deviceSpecs";
 import { useCompare } from "./compare/context/useCompare";
 const LibraryPage = () => {
-  const { isAuthenticated, isLoading } = useAuth(); const { setComparedDevices } = useCompare(); const navigate = useNavigate(); const [library, setLibrary] = useState({ favorites: [], comparisons: [] }); const [error, setError] = useState("");
+  const { isAuthenticated, isLoading } = useAuth(); const { setComparedDevices } = useCompare(); const navigate = useNavigate(); const location = useLocation(); const [library, setLibrary] = useState({ favorites: [], comparisons: [] }); const [error, setError] = useState("");
   useEffect(() => { if (isAuthenticated) getLibrary().then(setLibrary).catch((e) => setError(e.message)); }, [isAuthenticated]);
-  if (!isLoading && !isAuthenticated) return <Navigate to="/login" replace />;
+  if (!isLoading && !isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />;
   const removeFav = async (id) => { await removeFavorite(id); setLibrary((v) => ({ ...v, favorites: v.favorites.filter((d) => d.id !== id) })); };
   const removeSaved = async (id) => { await removeComparison(id); setLibrary((v) => ({ ...v, comparisons: v.comparisons.filter((c) => c.id !== id) })); };
   const restoreComparison = async (comparison) => { try { const devices = await Promise.all(comparison.deviceIds.map((id) => getDeviceById(id))); const available = devices.filter(Boolean); setComparedDevices(available); if (available.length !== comparison.deviceIds.length) setError("Some devices in this saved comparison are no longer available."); navigate("/compare"); } catch { setError("Could not restore that comparison."); } };

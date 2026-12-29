@@ -26,6 +26,7 @@ const Navbar = () => {
 
   const { pathname } = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
 
   useEffect(() => {
     setMenuOpen(false);
@@ -40,12 +41,26 @@ const Navbar = () => {
     return () => window.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!logoutError) return undefined;
+    const timeoutId = window.setTimeout(() => setLogoutError(""), 6000);
+    return () => window.clearTimeout(timeoutId);
+  }, [logoutError]);
+
   // Signed-in users have more links, so theirs need a wider screen to fit.
   const inlineLinks = isAuthenticated ? "hidden xl:contents" : "hidden md:contents";
   const menuOnly = isAuthenticated ? "xl:hidden" : "md:hidden";
 
   const handleLogout = async () => {
     setMenuOpen(false);
+    setLogoutError("");
+    try {
+      await logout();
+    } catch {
+      setLogoutError("Couldn't log you out. Check your connection and try again.");
+      return;
+    }
+
     if (typeof window !== "undefined") {
       window.sessionStorage.setItem(
         AUTH_TOAST_STORAGE_KEY,
@@ -57,7 +72,6 @@ const Navbar = () => {
       );
     }
 
-    await logout();
     navigate("/");
   };
 
@@ -139,6 +153,12 @@ const Navbar = () => {
           </button>
         </div>
       </div>
+
+      {logoutError ? (
+        <p role="alert" className="border-t border-rose-200 bg-rose-50 px-4 py-3 text-center text-sm text-rose-600 dark:border-rose-500/20 dark:bg-slate-900 dark:text-rose-300">
+          {logoutError}
+        </p>
+      ) : null}
 
       {menuOpen && (
         <div

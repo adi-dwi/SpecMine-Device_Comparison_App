@@ -32,8 +32,24 @@ test("login accepts existing six-character passwords but rejects malformed paylo
   assert.throws(() => validateLoginPayload(null), /JSON object/);
 });
 
+test("new passwords can't be common or based on the person's own details", () => {
+  const register = (password) => () => validateRegisterPayload({ name: "Ravi Kumar", email: "ravi.k99@example.com", password });
+  for (const password of ["Password@123", "qwerty2026", "12345678", "aaaaaaaa", "abababab"]) {
+    assert.throws(register(password), /too easy to guess/, password);
+  }
+  for (const password of ["RaviKumar1", "kumar@2026", "ravi.k99", "ravi.k99@example.com"]) {
+    assert.throws(register(password), /name or email/, password);
+  }
+  assert.doesNotThrow(register("48151623"));
+  assert.doesNotThrow(register("river-otter-lamp"));
+
+  const owner = { name: "Ravi Kumar", email: "1234@example.com" };
+  assert.throws(() => validatePasswordChangePayload({ currentPassword: "oldpass", newPassword: "kumar@2026" }, owner), /name or email/);
+  assert.doesNotThrow(() => validatePasswordChangePayload({ currentPassword: "oldpass", newPassword: "48151623" }, owner));
+});
+
 test("profile updates require at least one bounded valid field", () => {
-  assert.deepEqual(validateProfilePayload({ name: "  Grace  " }), { name: "Grace", email: undefined });
+  assert.deepEqual(validateProfilePayload({ name: "  Grace  " }), { name: "Grace", email: undefined, currentPassword: undefined });
   assert.throws(() => validateProfilePayload({}), /Provide a name or email/);
   assert.throws(() => validateProfilePayload({ name: "   " }), /Name is required/);
   assert.throws(() => validateProfilePayload({ email: "bad" }), /valid email/);

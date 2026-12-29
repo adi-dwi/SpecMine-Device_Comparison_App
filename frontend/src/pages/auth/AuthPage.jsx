@@ -1,7 +1,9 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { FiArrowRight, FiLock, FiMail, FiUser } from "react-icons/fi";
+import { FiArrowRight, FiMail, FiUser } from "react-icons/fi";
+import PasswordField from "../../components/PasswordField";
 import { useAuth } from "../../context/useAuth";
+import { getRedirectPath } from "../../utils/authRedirect";
 
 const AUTH_TOAST_STORAGE_KEY = "auth_toast";
 
@@ -43,7 +45,7 @@ const AuthPage = ({ mode = "login" }) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const copy = formCopy[mode];
-  const redirectTo = location.state?.from?.pathname ?? "/";
+  const redirectTo = getRedirectPath(location.state?.from);
   const notice = location.state?.notice;
   const isRegisterPage = mode === "register";
 
@@ -119,6 +121,7 @@ const AuthPage = ({ mode = "login" }) => {
               <Link
                 className="font-semibold text-sky-600 hover:text-sky-500 dark:text-sky-300"
                 to={copy.alternateLink}
+                state={{ from: location.state?.from }}
               >
                 {copy.alternateLabel}
               </Link>
@@ -136,6 +139,7 @@ const AuthPage = ({ mode = "login" }) => {
                   maxLength={80}
                   type="text"
                   name="name"
+                  autoComplete="name"
                   value={formData.name}
                   onChange={handleChange}
                   placeholder="Your name"
@@ -154,6 +158,7 @@ const AuthPage = ({ mode = "login" }) => {
                 maxLength={254}
                 type="email"
                 name="email"
+                autoComplete="email"
                 value={formData.email}
                 onChange={handleChange}
                 placeholder="you@example.com"
@@ -162,25 +167,19 @@ const AuthPage = ({ mode = "login" }) => {
             </div>
           </label>
 
-          <label className="block">
-            <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Password</span>
-            <div className="flex items-center gap-3 rounded-xl border border-slate-300 px-4 py-3 focus-within:border-sky-400 dark:border-slate-600">
-              <FiLock className="text-slate-400" />
-              <input
-                required
-                minLength={mode === "register" ? 8 : undefined}
-                maxLength={128}
-                type="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder={mode === "register" ? "At least 8 characters" : "Your password"}
-                className="auth-input w-full bg-transparent outline-none"
-              />
-            </div>
-          </label>
+          <PasswordField
+            required
+            label="Password"
+            name="password"
+            value={formData.password}
+            onChange={handleChange}
+            minLength={isRegisterPage ? 8 : undefined}
+            autoComplete={isRegisterPage ? "new-password" : "current-password"}
+            placeholder={isRegisterPage ? "At least 8 characters" : "Your password"}
+            hint={isRegisterPage ? "Avoid common passwords and your own name or email." : undefined}
+          />
 
-          {error ? <p className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">{error}</p> : null}
+          {error ? <p role="alert" className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">{error}</p> : null}
 
           <button
             type="submit"

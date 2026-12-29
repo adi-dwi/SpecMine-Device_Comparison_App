@@ -1,16 +1,21 @@
 import { useEffect, useState } from "react";
-import { FiUser, FiMail, FiLock, FiCheck, FiAlertCircle } from "react-icons/fi";
-import { Navigate, useNavigate } from "react-router-dom";
+import { FiUser, FiMail, FiLock, FiMonitor, FiCheck, FiAlertCircle } from "react-icons/fi";
+import { Navigate, useLocation } from "react-router-dom";
+import PasswordField from "../../components/PasswordField";
 import { useAuth } from "../../context/useAuth";
+import SessionsPanel from "./SessionsPanel";
+
+const passwordBoxClass = "bg-slate-50/50 focus-within:bg-white dark:bg-slate-900/50 dark:focus-within:bg-slate-900";
 
 const ProfilePage = () => {
-  const navigate = useNavigate();
+  const location = useLocation();
   const { user, isAuthenticated, isLoading, updateProfile, changePassword } = useAuth();
 
   const [activeTab, setActiveTab] = useState("profile");
   const [profileForm, setProfileForm] = useState({
     name: user?.name || "",
     email: user?.email || "",
+    currentPassword: "",
   });
   const [passwordForm, setPasswordForm] = useState({
     currentPassword: "",
@@ -21,18 +26,21 @@ const ProfilePage = () => {
   const [passwordError, setPasswordError] = useState("");
   const [profileSuccess, setProfileSuccess] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  // Changing the password signs the person out, which sends them to the login page.
+  const [loginNotice, setLoginNotice] = useState("");
 
   useEffect(() => {
     if (user) {
       setProfileForm({
         name: user.name || "",
         email: user.email || "",
+        currentPassword: "",
       });
     }
   }, [user]);
 
   if (!isLoading && !isAuthenticated) {
-    return <Navigate to="/login" state={{ from: "/profile" }} replace />;
+    return <Navigate to="/login" state={loginNotice ? { notice: loginNotice } : { from: location }} replace />;
   }
 
   if (isLoading) {
@@ -42,6 +50,8 @@ const ProfilePage = () => {
       </div>
     );
   }
+
+  const isEmailChanged = profileForm.email.trim().toLowerCase() !== user.email;
 
   const handleProfileChange = (event) => {
     const { name, value } = event.target;
@@ -63,7 +73,8 @@ const ProfilePage = () => {
     setIsSubmitting(true);
 
     try {
-      await updateProfile(profileForm);
+      const { currentPassword, ...details } = profileForm;
+      await updateProfile(isEmailChanged ? { ...details, currentPassword } : details);
       setProfileSuccess("Profile updated successfully");
     } catch (error) {
       setProfileError(error.message || "Failed to update profile");
@@ -87,17 +98,15 @@ const ProfilePage = () => {
     }
 
     setIsSubmitting(true);
+    setLoginNotice("Password changed. Sign in again with your new password.");
 
     try {
       await changePassword({
         currentPassword: passwordForm.currentPassword,
         newPassword: passwordForm.newPassword,
       });
-      navigate("/login", {
-        replace: true,
-        state: { notice: "Password changed. Sign in again with your new password." },
-      });
     } catch (error) {
+      setLoginNotice("");
       setPasswordError(error.message || "Failed to change password");
     } finally {
       setIsSubmitting(false);
@@ -115,11 +124,11 @@ const ProfilePage = () => {
 
       <div className="rounded-2xl border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-800/60 shadow-sm">
         <div className="border-b border-slate-200 dark:border-slate-700">
-          <nav className="flex -mb-px px-4 pt-3 gap-2" aria-label="Profile tabs">
+          <nav className="flex -mb-px gap-1 px-2 pt-3 sm:gap-2 sm:px-4" aria-label="Profile tabs">
             <button
               type="button"
               onClick={() => setActiveTab("profile")}
-              className={`inline-flex items-center gap-2 rounded-xl px-5 py-3 font-semibold text-sm transition ${
+              className={`inline-flex items-center gap-2 rounded-xl px-3 py-3 font-semibold text-sm transition sm:px-5 ${
                 activeTab === "profile"
                   ? "bg-sky-500/10 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300 shadow-sm"
                   : "text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-700/50"
@@ -131,7 +140,7 @@ const ProfilePage = () => {
             <button
               type="button"
               onClick={() => setActiveTab("password")}
-              className={`inline-flex items-center gap-2 rounded-xl px-5 py-3 font-semibold text-sm transition ${
+              className={`inline-flex items-center gap-2 rounded-xl px-3 py-3 font-semibold text-sm transition sm:px-5 ${
                 activeTab === "password"
                   ? "bg-sky-500/10 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300 shadow-sm"
                   : "text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-700/50"
@@ -139,6 +148,18 @@ const ProfilePage = () => {
             >
               <FiLock className="text-base" />
               Password
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTab("sessions")}
+              className={`inline-flex items-center gap-2 rounded-xl px-3 py-3 font-semibold text-sm transition sm:px-5 ${
+                activeTab === "sessions"
+                  ? "bg-sky-500/10 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300 shadow-sm"
+                  : "text-slate-500 hover:text-slate-700 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-slate-200 dark:hover:bg-slate-700/50"
+              }`}
+            >
+              <FiMonitor className="text-base" />
+              Sessions
             </button>
           </nav>
         </div>
@@ -156,6 +177,7 @@ const ProfilePage = () => {
                       maxLength={80}
                       type="text"
                       name="name"
+                      autoComplete="name"
                       value={profileForm.name}
                       onChange={handleProfileChange}
                       placeholder="Your name"
@@ -175,6 +197,7 @@ const ProfilePage = () => {
                       maxLength={254}
                       type="email"
                       name="email"
+                      autoComplete="email"
                       value={profileForm.email}
                       onChange={handleProfileChange}
                       placeholder="you@example.com"
@@ -183,6 +206,20 @@ const ProfilePage = () => {
                   </div>
                 </label>
               </div>
+
+              {isEmailChanged && (
+                <PasswordField
+                  required
+                  label="Current Password"
+                  name="currentPassword"
+                  value={profileForm.currentPassword}
+                  onChange={handleProfileChange}
+                  hint="Needed to change your email address."
+                  autoComplete="current-password"
+                  placeholder="Enter current password"
+                  boxClassName={passwordBoxClass}
+                />
+              )}
 
               {profileError && (
                 <div className="flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
@@ -211,63 +248,40 @@ const ProfilePage = () => {
 
           {activeTab === "password" && (
             <form onSubmit={handlePasswordSubmit} className="space-y-6">
-              <div>
-                <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Current Password</span>
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 focus-within:border-sky-400 focus-within:bg-white dark:border-slate-600 dark:bg-slate-900/50 dark:focus-within:bg-slate-900">
-                    <FiLock className="text-slate-400 text-lg" />
-                    <input
-                      required
-                      type="password"
-                      name="currentPassword"
-                      value={passwordForm.currentPassword}
-                      onChange={handlePasswordChange}
-                      maxLength={128}
-                      placeholder="Enter current password"
-                      className="w-full bg-transparent text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
-                    />
-                  </div>
-                </label>
-              </div>
+              <PasswordField
+                required
+                label="Current Password"
+                name="currentPassword"
+                value={passwordForm.currentPassword}
+                onChange={handlePasswordChange}
+                autoComplete="current-password"
+                placeholder="Enter current password"
+                boxClassName={passwordBoxClass}
+              />
 
-              <div>
-                <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">New Password</span>
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 focus-within:border-sky-400 focus-within:bg-white dark:border-slate-600 dark:bg-slate-900/50 dark:focus-within:bg-slate-900">
-                    <FiLock className="text-slate-400 text-lg" />
-                    <input
-                      required
-                      type="password"
-                      name="newPassword"
-                      value={passwordForm.newPassword}
-                      onChange={handlePasswordChange}
-                      placeholder="At least 8 characters"
-                      minLength={8}
-                      maxLength={128}
-                      className="w-full bg-transparent text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
-                    />
-                  </div>
-                </label>
-              </div>
+              <PasswordField
+                required
+                label="New Password"
+                name="newPassword"
+                value={passwordForm.newPassword}
+                onChange={handlePasswordChange}
+                minLength={8}
+                hint="Avoid common passwords and your own name or email."
+                autoComplete="new-password"
+                placeholder="At least 8 characters"
+                boxClassName={passwordBoxClass}
+              />
 
-              <div>
-                <label className="block">
-                  <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-300">Confirm New Password</span>
-                  <div className="flex items-center gap-3 rounded-xl border border-slate-300 bg-slate-50/50 px-4 py-3 focus-within:border-sky-400 focus-within:bg-white dark:border-slate-600 dark:bg-slate-900/50 dark:focus-within:bg-slate-900">
-                    <FiLock className="text-slate-400 text-lg" />
-                    <input
-                      required
-                      type="password"
-                      name="confirmPassword"
-                      value={passwordForm.confirmPassword}
-                      onChange={handlePasswordChange}
-                      placeholder="Confirm new password"
-                      maxLength={128}
-                      className="w-full bg-transparent text-slate-900 outline-none placeholder:text-slate-400 dark:text-slate-100"
-                    />
-                  </div>
-                </label>
-              </div>
+              <PasswordField
+                required
+                label="Confirm New Password"
+                name="confirmPassword"
+                value={passwordForm.confirmPassword}
+                onChange={handlePasswordChange}
+                autoComplete="new-password"
+                placeholder="Confirm new password"
+                boxClassName={passwordBoxClass}
+              />
 
               {passwordError && (
                 <div className="flex items-center gap-2 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-600 dark:bg-rose-500/10 dark:text-rose-300">
@@ -286,6 +300,8 @@ const ProfilePage = () => {
               </button>
             </form>
           )}
+
+          {activeTab === "sessions" && <SessionsPanel />}
         </div>
       </div>
     </section>

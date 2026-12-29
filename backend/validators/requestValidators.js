@@ -1,3 +1,5 @@
+import { getPasswordProblem } from "../utils/passwordRules.js";
+
 const fail = (message) => {
   const error = new Error(message);
   error.status = 400;
@@ -41,11 +43,18 @@ const readPassword = (body, key, label, { required = false, minimum = 1 } = {}) 
   return password;
 };
 
+const readNewPassword = (body, key, label, owner) => {
+  const password = readPassword(body, key, label, { required: true, minimum: 8 });
+  const problem = getPasswordProblem(password, owner);
+  if (problem) fail(problem);
+  return password;
+};
+
 const validateRegisterPayload = (input) => {
   const body = getBodyObject(input);
   const name = readString(body, "name", "Name", { required: true, max: 80 });
   const email = normalizeEmail(readString(body, "email", "Email", { required: true, max: 254 }));
-  const password = readPassword(body, "password", "Password", { required: true, minimum: 8 });
+  const password = readNewPassword(body, "password", "Password", { name, email });
   return { name, email, password };
 };
 
@@ -60,6 +69,7 @@ const validateProfilePayload = (input) => {
   const body = getBodyObject(input);
   const name = readString(body, "name", "Name", { max: 80 });
   const emailValue = readString(body, "email", "Email", { max: 254 });
+  const currentPassword = readPassword(body, "currentPassword", "Current password", { minimum: 0 });
   if (name !== undefined && !name) fail("Name is required");
   if (name === undefined && emailValue === undefined) {
     fail("Provide a name or email address to update");
@@ -67,13 +77,14 @@ const validateProfilePayload = (input) => {
   return {
     name,
     email: emailValue === undefined ? undefined : normalizeEmail(emailValue),
+    currentPassword,
   };
 };
 
-const validatePasswordChangePayload = (input) => {
+const validatePasswordChangePayload = (input, owner) => {
   const body = getBodyObject(input);
   const currentPassword = readPassword(body, "currentPassword", "Current password", { required: true });
-  const newPassword = readPassword(body, "newPassword", "New password", { required: true, minimum: 8 });
+  const newPassword = readNewPassword(body, "newPassword", "New password", owner);
   if (currentPassword === newPassword) fail("Choose a new password different from the current password");
   return { currentPassword, newPassword };
 };
