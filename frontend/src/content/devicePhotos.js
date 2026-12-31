@@ -1,0 +1,156 @@
+// Photos from Wikimedia Commons. Each licence asks for the photographer and licence to be shown with the photo.
+const photos = {
+  "Apple iPhone 16": {
+    file: "apple-iphone-16.webp",
+    photographer: "Padgriffin",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:IPhone_16_Ultramarine_Rear.png",
+    cropped: true,
+  },
+  "Apple iPhone 16 Pro": {
+    file: "apple-iphone-16-pro.webp",
+    photographer: "Farragutful",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:IPhone_16_Pro_-_black.jpg",
+    cropped: true,
+  },
+  "Apple iPhone 15": {
+    file: "apple-iphone-15.webp",
+    photographer: "ThePhotoGraphIc",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Back_of_iPhone_15.jpg",
+    cropped: true,
+  },
+  "Apple iPhone 15 Plus": {
+    file: "apple-iphone-15-plus.webp",
+    photographer: "Ka Kit Pang",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:IPhone_15_plus.png",
+    cropped: true,
+  },
+  "Apple iPhone 15 Pro": {
+    file: "apple-iphone-15-pro.webp",
+    photographer: "Ka Kit Pang",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:IPhone_15_pro.png",
+    cropped: true,
+  },
+  "Apple iPhone 15 Pro Max": {
+    file: "apple-iphone-15-pro-max.webp",
+    photographer: "Ka Kit Pang",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:IPhone_15_pro_max.png",
+    cropped: true,
+  },
+  "Apple iPhone 12 Pro": {
+    file: "apple-iphone-12-pro.webp",
+    photographer: "茅野ふたば",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:IPhone_12_Pro_backside.jpg",
+    cropped: true,
+  },
+  "Apple iPhone XR": {
+    file: "apple-iphone-xr.webp",
+    photographer: "茅野ふたば",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:IPhone_XR_Coral.jpg",
+    cropped: true,
+  },
+  "Apple iPad Air 10.9-inch": {
+    file: "apple-ipad-air-10-9-inch.webp",
+    photographer: "BarryHarry216",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Back_of_the_iPad_Air_4th_generation.jpg",
+    cropped: false,
+  },
+  "Samsung Galaxy S23 Ultra": {
+    file: "samsung-galaxy-s23-ultra.webp",
+    photographer: "PantheraLeo1359531",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_S23_Ultra,_512_GB,_Lavender_20230416_HOF00318_RAW-Export_cens.png",
+    cropped: false,
+  },
+  "Samsung Galaxy A34": {
+    file: "samsung-galaxy-a34.webp",
+    photographer: "PantheraLeo1359531",
+    licence: "CC BY 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_A34_5G_20231122_HOF01933_RAW-Export_cens.png",
+    cropped: false,
+  },
+  "Samsung Galaxy Tab S9": {
+    file: "samsung-galaxy-tab-s9.webp",
+    photographer: "AnVuong1222004 (11)",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Samsung_Galaxy_Tab_S9.png",
+    cropped: true,
+  },
+  "Google Pixel 8": {
+    file: "google-pixel-8.webp",
+    photographer: "IXTA9839",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Google_Pixel_8_Rose_rear.jpg",
+    cropped: true,
+  },
+  "Google Pixel 9 Pro XL": {
+    file: "google-pixel-9-pro-xl.webp",
+    photographer: "D.328",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Google_Pixel_9_Pro_XL_(back).jpg",
+    cropped: true,
+  },
+  "Sony Xperia 1 IV": {
+    file: "sony-xperia-1-iv.webp",
+    photographer: "Müllowitsch",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Sony_Xperia_1_IV.jpg",
+    cropped: true,
+  },
+  "Nothing Phone (2)": {
+    file: "nothing-phone-2.webp",
+    photographer: "Booredatwork.com",
+    licence: "CC BY 3.0",
+    licenceUrl: "https://creativecommons.org/licenses/by/3.0",
+    source: "https://commons.wikimedia.org/wiki/File:Nothing_phone_(2)_(Booredatwork.com)_001.png",
+    cropped: true,
+  },
+  "OnePlus OnePlus Nord 1": {
+    file: "oneplus-nord-1.webp",
+    photographer: "Gannu03",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Oneplus_Nord_2.jpg",
+    cropped: true,
+  },
+  "POCO X3 Pro": {
+    file: "poco-x3-pro.webp",
+    photographer: "LOOOKI",
+    licence: "CC BY-SA 4.0",
+    licenceUrl: "https://creativecommons.org/licenses/by-sa/4.0",
+    source: "https://commons.wikimedia.org/wiki/File:Poco_X3_Pro.jpg",
+    cropped: false,
+  },
+};
+
+const getDevicePhoto = (device) => {
+  const photo = photos[`${device?.brand} ${device?.model}`];
+  return photo ? { ...photo, src: `/device-photos/${photo.file}` } : null;
+};
+
+const getDeviceImageSrc = (device) => getDevicePhoto(device)?.src ?? device?.image;
+
+export { getDeviceImageSrc, getDevicePhoto, photos };

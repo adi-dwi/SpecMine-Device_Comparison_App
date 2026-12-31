@@ -8,6 +8,7 @@ import { useCompare } from "./context/useCompare";
 import { getDevicesInRange, searchDevices } from "../../Api/deviceApi";
 import SearchBar from "../../components/Global-components/SearchBar";
 import DeviceImage from "../../components/DeviceImage";
+import { getDeviceImageSrc } from "../../content/devicePhotos";
 import { getDeviceSectionKey, getSectionMeta } from "../devices/deviceSections";
 import { useAuth } from "../../context/useAuth";
 import { saveComparison } from "../../Api/libraryApi";
@@ -509,7 +510,7 @@ const Compare = () => {
                 >
                   <div className="h-24 w-20 shrink-0">
                     <DeviceImage
-                      src={device.image}
+                      src={getDeviceImageSrc(device)}
                       sectionKey={getDeviceSectionKey(device)}
                       alt={getDeviceLabel(device)}
                       variant="compare"
@@ -556,7 +557,7 @@ const Compare = () => {
               <div className="flex items-center gap-4">
                 <div className="h-20 w-16 shrink-0">
                   <DeviceImage
-                    src={leftDevice.image}
+                    src={getDeviceImageSrc(leftDevice)}
                     sectionKey={getDeviceSectionKey(leftDevice)}
                     alt={getDeviceLabel(leftDevice)}
                     variant="compare"
@@ -574,7 +575,7 @@ const Compare = () => {
               <div className="flex items-center gap-4 sm:justify-end">
                 <div className="h-20 w-16 shrink-0">
                   <DeviceImage
-                    src={rightDevice.image}
+                    src={getDeviceImageSrc(rightDevice)}
                     sectionKey={getDeviceSectionKey(rightDevice)}
                     alt={getDeviceLabel(rightDevice)}
                     variant="compare"
