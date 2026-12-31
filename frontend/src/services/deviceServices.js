@@ -5,13 +5,6 @@ const sanitizeDevices = (data) => {
   return data.filter((device) => device && typeof device === "object");
 };
 
-export const getAllDevices = async () => {
-  const res = await fetch(getApiUrl("/api/devices"));
-  if (!res.ok) return [];
-  const payload = await res.json();
-  return sanitizeDevices(Array.isArray(payload) ? payload : payload?.data);
-};
-
 export const getSimilarDevices = async (id) => {
   const res = await fetch(getApiUrl(`/api/devices/${id}/similar`));
   if (!res.ok) throw new Error(`Similar devices request failed with status ${res.status}`);

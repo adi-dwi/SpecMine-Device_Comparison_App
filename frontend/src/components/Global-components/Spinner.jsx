@@ -8,7 +8,7 @@ const Spinner = ({loading}) => {
 
   return (
     <FadeLoader 
-        color='#30364F'
+        color='#0ea5e9'
         loading={loading}
         cssOverride={override}
         size={150}

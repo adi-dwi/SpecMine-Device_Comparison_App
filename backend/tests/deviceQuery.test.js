@@ -41,7 +41,7 @@ test("buildDeviceCatalogQuery parameterizes catalog filters", () => {
     limit: "20",
   }));
 
-  assert.match(query.dataSql, /brand ILIKE \$1/);
+  assert.match(query.dataSql, /brand \|\| ' ' \|\| model\) ILIKE \$1/);
   assert.match(query.dataSql, /COALESCE\(category, payload->>'category'\) ILIKE ANY\(\$2::text\[\]\)/);
   assert.match(query.dataSql, /LIMIT \$4 OFFSET \$5/);
   assert.deepEqual(query.params, ["%Galaxy%", ["phones", "phone", "smartphone", "smartphones", "mobile", "mobiles", "cellphone"], "Samsung", 20, 20]);
@@ -84,4 +84,20 @@ test("buildSimilarDevicesQuery copes with missing price, RAM, screen, year, and 
   const query = buildSimilarDevicesQuery({ id: "x", brand: "A", model: "B", ram: "N/A" }, 4);
   assert.equal(query.params.length, 5);
   assert.ok(query.params[1].includes("phones"));
+});
+
+test("a search matches the whole phrase or every word in any order", () => {
+  const query = buildDeviceCatalogQuery(sanitizeDeviceFilters({ q: "nord  3 100%_" }));
+  assert.match(query.dataSql, /ILIKE \$1 OR \(.+ILIKE \$2 AND .+ ~ \$3 AND .+ILIKE \$4\)/);
+  assert.deepEqual(query.filterParams, ["%nord 3 100\\%\\_%", "%nord%", "(^|[^0-9])3([^0-9]|$)", "%100\\%\\_%"]);
+});
+
+test("sanitizeDeviceFilters drops characters the database can't store", () => {
+  const filters = sanitizeDeviceFilters({ q: "Pix\0el", brand: "\0", category: "phones\0" });
+  assert.deepEqual([filters.search, filters.brand, filters.category], ["Pixel", "", "phones"]);
+});
+
+test("buildDeviceBrandsQuery lists a brand once however it is capitalised", () => {
+  assert.match(buildDeviceBrandsQuery().sql, /GROUP BY LOWER\(brand\)/);
+  assert.match(buildDeviceBrandsQuery("phones").sql, /GROUP BY LOWER\(brand\)/);
 });

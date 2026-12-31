@@ -1,5 +1,5 @@
 import { getDeviceById as getDeviceByIdFromDb, getDeviceBrands as getDeviceBrandsFromDb, getDeviceCatalog, getSimilarDevices as getSimilarDevicesFromDb } from "../repositories/deviceRepository.js";
-import { sanitizeDeviceFilters } from "../repositories/deviceQuery.js";
+import { readText, sanitizeDeviceFilters } from "../repositories/deviceQuery.js";
 import { validateDeviceId } from "../validators/requestValidators.js";
 import { sendData } from "../utils/apiResponse.js";
 
@@ -61,7 +61,7 @@ const getSimilarDevices = async (req, res, next) => {
 
 const getDeviceBrands = async (req, res, next) => {
   try {
-    const category = String(req.query.category ?? "").trim().slice(0, 60);
+    const category = readText(req.query.category, 60);
     return sendData(res, 200, await getDeviceBrandsFromDb(category));
   } catch (error) {
     return next(error);

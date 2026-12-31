@@ -11,7 +11,7 @@ const MainLayout = () => {
   const { compareError } = useCompare();
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900 transition-colors dark:bg-slate-900 dark:text-slate-50">
+    <div className="flex min-h-screen flex-col bg-slate-100 text-slate-900 transition-colors dark:bg-slate-900 dark:text-slate-50">
       <Navbar />
 
       {compareError && (
@@ -25,7 +25,7 @@ const MainLayout = () => {
         </div>
       )}
 
-      <main className="mx-auto w-full max-w-7xl px-6 pb-28 pt-24">
+      <main className="mx-auto w-full flex-1 max-w-7xl px-6 pb-12 pt-24 sm:pb-28">
         <div key={location.pathname} className="animate-fade-in">
           <ScrollToTop />
           <Outlet />

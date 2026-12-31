@@ -4,7 +4,6 @@ import { FiArrowRight } from "react-icons/fi";
 import Spinner from "../../components/Global-components/Spinner";
 import { getDeviceBrands, searchDevices } from "../../Api/deviceApi";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { configuredApiBaseUrl } from "../../Api/apiBase";
 import DeviceCard from "./DeviceCard";
 import DeviceSectionSidebar from "../../components/Global-components/DeviceSectionSidebar";
 import { useCompare } from "../compare/context/useCompare";
@@ -15,6 +14,7 @@ import CategoryShortcuts from "./CategoryShortcuts";
 const BATCH_SIZE = 24;
 // The API returns at most 100 devices at a time, so earlier batches reload four at a time.
 const RESTORE_BATCHES = 4;
+const RAM_FILTER_SECTIONS = new Set(["phones", "laptops", "tablets", "tvs"]);
 const STORAGE_FILTER_SECTIONS = new Set(["phones", "laptops", "tablets"]);
 const BATTERY_FILTER_SECTIONS = new Set(["phones", "tablets"]);
 const DEFAULT_FILTERS = {
@@ -29,17 +29,7 @@ const DEFAULT_FILTERS = {
   sort: "relevance",
 };
 
-const getDeviceLoadErrorMessage = () => {
-  if (import.meta.env.DEV) {
-    return "Could not load devices from the backend. Make sure the local API server is running and the Vite proxy can reach it.";
-  }
-
-  if (!configuredApiBaseUrl) {
-    return "Could not load devices from the same-origin /api endpoint. On Vercel, make sure the project includes the serverless API routes and that the deployment finished successfully.";
-  }
-
-  return `Could not load devices from the API. Check that the backend is live and CORS allows this site. Current API base URL: ${configuredApiBaseUrl}`;
-};
+const LOAD_ERROR = "Check your connection and try again. If it keeps happening, come back in a few minutes.";
 
 const DevicesPage = ({ sectionKey = "phones" }) => {
   const [devices, setDevices] = useState([]);
@@ -48,6 +38,7 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
   const [refreshing, setRefreshing] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadError, setLoadError] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
   const [meta, setMeta] = useState({ page: 1, limit: BATCH_SIZE, total: 0, totalPages: 0 });
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
@@ -92,15 +83,16 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
     let cancelled = false;
     const fetchBrands = async () => {
       try {
-        setAvailableBrands(await getDeviceBrands(activeSection.key));
-      } catch {
-        if (!cancelled) setLoadError(getDeviceLoadErrorMessage());
+        const brands = await getDeviceBrands(activeSection.key);
+        if (!cancelled) setAvailableBrands(brands);
+      } catch (error) {
+        console.error("Failed to fetch brands", error.message);
       }
     };
     setAvailableBrands([]);
     fetchBrands();
     return () => { cancelled = true; };
-  }, [activeSection.key]);
+  }, [activeSection.key, retryCount]);
 
   useEffect(() => {
     let cancelled = false;
@@ -141,7 +133,7 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
         setMeta({ page, limit: BATCH_SIZE, total, totalPages: Math.ceil(total / BATCH_SIZE) });
         setLoadError("");
       } catch {
-        if (!cancelled) setLoadError(getDeviceLoadErrorMessage());
+        if (!cancelled) setLoadError(LOAD_ERROR);
       } finally {
         if (!cancelled) {
           hasLoadedCatalogRef.current = true;
@@ -153,7 +145,7 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
     };
     fetchPage();
     return () => { cancelled = true; };
-  }, [activeSection.key, page, searchTerm, filters.availability, filters.brand, filters.minPrice, filters.maxPrice, filters.minRam, filters.minStorage, filters.minBattery, filters.minYear, filters.sort]);
+  }, [activeSection.key, page, searchTerm, filters.availability, filters.brand, filters.minPrice, filters.maxPrice, filters.minRam, filters.minStorage, filters.minBattery, filters.minYear, filters.sort, retryCount]);
 
   const hasMore = !refreshing && page < meta.totalPages;
 
@@ -208,6 +200,16 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
 
   const activeFilterCount = Object.keys(DEFAULT_FILTERS).filter((key) => filters[key] !== DEFAULT_FILTERS[key]).length;
 
+  const retryButton = (
+    <button
+      type="button"
+      onClick={() => setRetryCount((count) => count + 1)}
+      className="rounded-xl bg-sky-600 px-5 py-3 text-sm font-semibold text-white hover:bg-sky-700"
+    >
+      Try again
+    </button>
+  );
+
   if (loading) {
     return <Spinner loading={loading} />;
   }
@@ -215,8 +217,9 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
   if (loadError && devices.length === 0 && meta.total === 0) {
     return (
       <div className="flex flex-col items-center justify-center p-6 text-center">
-        <p className="text-lg font-medium text-slate-700 dark:text-slate-200">Unable to load devices</p>
-        <p className="mt-1 max-w-lg text-sm text-slate-500 dark:text-slate-400">{loadError}</p>
+        <p className="text-lg font-medium text-slate-700 dark:text-slate-200">We couldn't load the devices</p>
+        <p className="mb-5 mt-1 max-w-lg text-sm text-slate-500 dark:text-slate-400">{loadError}</p>
+        {retryButton}
       </div>
     );
   }
@@ -343,24 +346,26 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
                 />
               </div>
 
-              <div>
-                <label htmlFor="min-ram-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
-                  Min RAM
-                </label>
-                <select
-                  id="min-ram-filter"
-                  value={filters.minRam}
-                  onChange={(e) => updateQuery({ minRam: e.target.value })}
-                  className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
-                >
-                  <option value="">Any</option>
-                  <option value="4">4 GB+</option>
-                  <option value="6">6 GB+</option>
-                  <option value="8">8 GB+</option>
-                  <option value="12">12 GB+</option>
-                  <option value="16">16 GB+</option>
-                </select>
-              </div>
+              {RAM_FILTER_SECTIONS.has(activeSection.key) && (
+                <div>
+                  <label htmlFor="min-ram-filter" className="mb-1 block text-xs font-semibold tracking-wide text-slate-600 dark:text-slate-300">
+                    Min RAM
+                  </label>
+                  <select
+                    id="min-ram-filter"
+                    value={filters.minRam}
+                    onChange={(e) => updateQuery({ minRam: e.target.value })}
+                    className="w-full rounded-2xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-800 outline-none focus:border-sky-400 dark:border-slate-600 dark:bg-slate-900 dark:text-slate-100"
+                  >
+                    <option value="">Any</option>
+                    <option value="4">4 GB+</option>
+                    <option value="6">6 GB+</option>
+                    <option value="8">8 GB+</option>
+                    <option value="12">12 GB+</option>
+                    <option value="16">16 GB+</option>
+                  </select>
+                </div>
+              )}
 
               {STORAGE_FILTER_SECTIONS.has(activeSection.key) && (
                 <div>
@@ -462,7 +467,7 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
 
         {/* Floating Compare Button: only shows when 2 or more devices are selected, positioned safely above the footer with z-[80] */}
         {selectedDevices.length >= 2 && (
-          <div className="fixed bottom-24 right-6 z-[80] flex items-center gap-3 rounded-full border border-slate-300 bg-white/95 px-5 py-3 shadow-lg backdrop-blur-xl transition-all duration-300 dark:border-slate-700 dark:bg-slate-900/95 sm:bottom-28 sm:right-8">
+          <div className="fixed bottom-6 right-6 z-[80] flex items-center gap-3 rounded-full border border-slate-300 bg-white/95 px-5 py-3 shadow-lg backdrop-blur-xl transition-all duration-300 dark:border-slate-700 dark:bg-slate-900/95 sm:bottom-28 sm:right-8">
             <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
             <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
               Ready to compare <span className="font-bold text-sky-600 dark:text-sky-400">{selectedDevices.length}</span>/3
@@ -479,7 +484,10 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
 
         <section>
           {loadError && (
-            <p role="status" className="mb-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{loadError}</p>
+            <div role="status" className="mb-4 flex flex-wrap items-center gap-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">
+              <p>We couldn't load the devices. {loadError}</p>
+              {retryButton}
+            </div>
           )}
           {refreshing && (
             <p role="status" className="mb-4 text-sm text-slate-500 dark:text-slate-400">Updating results…</p>

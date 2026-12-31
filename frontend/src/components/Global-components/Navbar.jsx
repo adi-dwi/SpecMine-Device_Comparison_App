@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
 import { FiLogOut, FiMenu, FiMoon, FiSun, FiUser, FiX } from "react-icons/fi";
 import { useTheme } from "../../context/useTheme";
 import { useAuth } from "../../context/useAuth";
@@ -79,12 +79,12 @@ const Navbar = () => {
     <nav className="fixed inset-x-0 top-0 z-[70] border-b border-slate-200/70 bg-white/75 backdrop-blur-xl supports-[backdrop-filter]:bg-white/65 dark:border-slate-700/70 dark:bg-slate-900/75 dark:supports-[backdrop-filter]:bg-slate-900/65">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
         {/* Left side: Logo + Brand */}
-        <div className="flex items-center gap-2 sm:gap-3">
-          <img className="size-9 sm:size-11" src={logo} alt="SpecMine logo" />
-          <h1 className="text-2xl font-bold text-sky-600 dark:text-sky-400">
+        <Link to="/" className="flex items-center gap-2 sm:gap-3">
+          <img className="size-9 sm:size-11" src={logo} alt="" />
+          <span className="text-2xl font-bold text-sky-600 dark:text-sky-400">
             SpecMine
-          </h1>
-        </div>
+          </span>
+        </Link>
 
         {/* Right side: Nav links */}
         <div className="flex items-center gap-2 font-semibold sm:gap-6">

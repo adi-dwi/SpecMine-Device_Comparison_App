@@ -71,9 +71,9 @@ const sanitizeDeviceFilters = (query = {}) => {
   return {
     page: parsePositiveInt(query.page, 1, Math.floor(MAX_PAGE_OFFSET / limit) + 1),
     limit,
-    search: String(query.q ?? "").trim().slice(0, 100),
-    category: String(query.category ?? "").trim().slice(0, 60),
-    brand: String(query.brand ?? "").trim().slice(0, 60),
+    search: readText(query.q, 100),
+    category: readText(query.category, 60),
+    brand: readText(query.brand, 60),
     availability,
     minPrice: parseOptionalNumber(query.minPrice, "Minimum price"),
     maxPrice: parseOptionalNumber(query.maxPrice, "Maximum price"),
@@ -85,6 +85,12 @@ const sanitizeDeviceFilters = (query = {}) => {
   };
 };
 
+// Text columns can't hold a NUL character, and PostgreSQL rejects one in a parameter.
+const readText = (value, maxLength) => String(value ?? "").replaceAll("\0", "").trim().slice(0, maxLength);
+
+// % and _ are wildcards in LIKE patterns, so typed ones need escaping.
+const escapeLike = (value) => value.replace(/[\\%_]/g, "\\$&");
+
 const buildCategoryCondition = (category, add) => {
   const categories = getCategoryFilterValues(category);
   const placeholder = add(categories);
@@ -92,6 +98,21 @@ const buildCategoryCondition = (category, add) => {
   return categories === CATEGORY_FILTERS.phones
     ? `(${categoryColumn} ILIKE ANY(${placeholder}::text[]) OR (${categoryColumn} IS NULL OR BTRIM(${categoryColumn}) = ''))`
     : `${categoryColumn} ILIKE ANY(${placeholder}::text[])`;
+};
+
+/**
+ * The whole phrase, or every word in any order. A number has to stand alone, so
+ * "nord 3" doesn't bring up the Nord N30.
+ */
+const buildSearchCondition = (search, add) => {
+  const name = "(brand || ' ' || model)";
+  const phrase = `${name} ILIKE ${add(`%${escapeLike(search.replace(/\s+/g, " "))}%`)}`;
+  const words = search.split(/\s+/);
+  if (words.length === 1) return phrase;
+  const everyWord = words.map((word) => /^\d+$/.test(word)
+    ? `${name} ~ ${add(`(^|[^0-9])${word}([^0-9]|$)`)}`
+    : `${name} ILIKE ${add(`%${escapeLike(word)}%`)}`);
+  return `(${phrase} OR (${everyWord.join(" AND ")}))`;
 };
 
 const buildDeviceCatalogQuery = (filters) => {
@@ -102,22 +123,19 @@ const buildDeviceCatalogQuery = (filters) => {
     return `$${params.length}`;
   };
 
-  if (filters.search) {
-    const value = add(`%${filters.search}%`);
-    conditions.push(`(brand ILIKE ${value} OR model ILIKE ${value})`);
-  }
+  if (filters.search) conditions.push(buildSearchCondition(filters.search, add));
   if (filters.category) conditions.push(buildCategoryCondition(filters.category, add));
-  if (filters.brand) conditions.push(`brand ILIKE ${add(filters.brand)}`);
-  if (filters.minPrice !== null) conditions.push(`price >= ${add(filters.minPrice)}`);
-  if (filters.maxPrice !== null) conditions.push(`price <= ${add(filters.maxPrice)}`);
+  if (filters.brand) conditions.push(`brand ILIKE ${add(escapeLike(filters.brand))}`);
+  if (filters.minPrice !== null) conditions.push(`price >= ${add(filters.minPrice)}::numeric`);
+  if (filters.maxPrice !== null) conditions.push(`price <= ${add(filters.maxPrice)}::numeric`);
   if (filters.availability !== "all") {
     const value = filters.availability === "available";
     conditions.push(`${IS_AVAILABLE} = ${add(value)}`);
   }
-  if (filters.minRam !== null) conditions.push(`${RAM_GB} >= ${add(filters.minRam)}`);
-  if (filters.minStorage !== null) conditions.push(`${STORAGE_GB} >= ${add(filters.minStorage)}`);
-  if (filters.minBattery !== null) conditions.push(`${BATTERY_MAH} >= ${add(filters.minBattery)}`);
-  if (filters.minYear !== null) conditions.push(`${LAUNCH_YEAR} >= ${add(filters.minYear)}`);
+  if (filters.minRam !== null) conditions.push(`${RAM_GB} >= ${add(filters.minRam)}::numeric`);
+  if (filters.minStorage !== null) conditions.push(`${STORAGE_GB} >= ${add(filters.minStorage)}::numeric`);
+  if (filters.minBattery !== null) conditions.push(`${BATTERY_MAH} >= ${add(filters.minBattery)}::numeric`);
+  if (filters.minYear !== null) conditions.push(`${LAUNCH_YEAR} >= ${add(filters.minYear)}::numeric`);
 
   const where = conditions.length ? `WHERE ${conditions.join(" AND ")}` : "";
   const countSql = `SELECT COUNT(*)::int AS count FROM devices ${where}`;
@@ -132,16 +150,19 @@ const buildDeviceCatalogQuery = (filters) => {
 };
 
 const buildDeviceBrandsQuery = (category = "") => {
-  if (!category) {
-    return { sql: "SELECT DISTINCT brand FROM devices WHERE BTRIM(brand) <> '' ORDER BY brand ASC", params: [] };
-  }
+  // Some brands are spelled two ways ("POCO" and "Poco"). List each once, as it is usually spelled.
+  const buildSql = (condition) => `
+    SELECT mode() WITHIN GROUP (ORDER BY brand) AS brand FROM devices
+    WHERE ${condition}
+    GROUP BY LOWER(brand) ORDER BY LOWER(brand)`;
+  if (!category) return { sql: buildSql("BTRIM(brand) <> ''"), params: [] };
   const params = [];
   const categoryCondition = buildCategoryCondition(category, (value) => {
     params.push(value);
     return `$${params.length}`;
   });
   return {
-    sql: `SELECT DISTINCT brand FROM devices WHERE BTRIM(brand) <> '' AND ${categoryCondition} ORDER BY brand ASC`,
+    sql: buildSql(`BTRIM(brand) <> '' AND ${categoryCondition}`),
     params,
   };
 };
@@ -205,5 +226,6 @@ export {
   buildDeviceCatalogQuery,
   buildSimilarDevicesQuery,
   getCategoryFilterValues,
+  readText,
   sanitizeDeviceFilters,
 };
