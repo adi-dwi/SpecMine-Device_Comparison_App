@@ -69,7 +69,3 @@ export const getDeviceSectionKey = (device) => {
 
   return matchedSection ? matchedSection[0] : DEFAULT_SECTION;
 };
-
-export const filterDevicesBySection = (devices, sectionKey) => {
-  return devices.filter((device) => getDeviceSectionKey(device) === sectionKey);
-};

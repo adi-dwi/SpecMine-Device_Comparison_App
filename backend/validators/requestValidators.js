@@ -121,7 +121,7 @@ const validateComparisonPayload = (input) => {
 };
 
 const validateDeviceId = (input) => {
-  if (typeof input !== "string" || !input.trim() || input.length > 100) {
+  if (typeof input !== "string" || !input.trim() || input.length > 100 || input.includes("\0")) {
     const error = new Error("Invalid device ID");
     error.status = 400;
     error.code = "VALIDATION_ERROR";

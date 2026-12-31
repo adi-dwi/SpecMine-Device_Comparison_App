@@ -1,8 +1,10 @@
 import React from "react";
 import { useNavigate } from "react-router-dom";
 import { FaTriangleExclamation } from "react-icons/fa6";
+import { usePageTitle } from "../hooks/usePageTitle";
 
 const NotFound = () => {
+  usePageTitle("Page not found");
   const navigate = useNavigate();
 
   return (

@@ -219,6 +219,19 @@ test("search covers every category and accepts full names", async ({ page }) => 
 
   await page.goto("/search?q=Apple%20iPhone%2011");
   await expect(page.getByRole("status")).toContainText('results for "Apple iPhone 11"');
+
+  await page.goto("/search?q=s24%20samsung");
+  await page.getByRole("link", { name: "Samsung Galaxy S24", exact: true }).first().click();
+  await expect(page.getByRole("heading", { level: 1, name: "Galaxy S24", exact: true })).toBeVisible();
+});
+
+test("a phone screen opens on the page itself, not the category menu", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 720 });
+  await page.goto("/devices");
+  await expect(page.getByRole("heading", { level: 1, name: "Phones" })).toBeInViewport();
+  await expect(page.locator("footer")).not.toBeInViewport();
+  await page.getByRole("navigation", { name: "Device categories" }).getByRole("link", { name: "Tablets" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Tablets" })).toBeInViewport();
 });
 
 test("going back to a long list keeps the loaded devices and the place in it", async ({ page }) => {

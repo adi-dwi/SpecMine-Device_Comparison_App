@@ -13,11 +13,13 @@ import { useAuth } from "../../context/useAuth";
 import { saveComparison } from "../../Api/libraryApi";
 import { getDeviceById, getSimilarDevices } from "../../services/deviceServices";
 import { getDeviceName } from "../../utils/deviceSpecs";
+import { usePageTitle } from "../../hooks/usePageTitle";
 import { getSharedComparisonAction, parseSharedComparisonIds } from "../../utils/comparisonLink";
 
 const getDeviceLabel = getDeviceName;
 
 const Compare = () => {
+  usePageTitle("Compare devices");
   const {
     selectedDevices,
     setComparedDevices,
@@ -180,7 +182,7 @@ const Compare = () => {
   }, [activeSectionKey, queryForApi]);
 
   const filteredDevices = useMemo(() => {
-    const normalizedQuery = query.trim().toLowerCase();
+    const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const activeDevice = compareSlots[activeSlot];
 
     const available = allDevices.filter((device) => {
@@ -196,14 +198,10 @@ const Compare = () => {
       return !selectedIds.has(device.id);
     });
 
-    if (!normalizedQuery) {
-      return available.slice(0, 8);
-    }
-
     return available
       .filter((device) => {
         const searchText = `${device.brand || ""} ${device.model || ""}`.toLowerCase();
-        return searchText.includes(normalizedQuery);
+        return words.every((word) => searchText.includes(word));
       })
       .slice(0, 8);
   }, [activeSectionKey, activeSlot, allDevices, compareSlots, query, selectedIds]);
@@ -297,14 +295,14 @@ const Compare = () => {
             </div>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               {canCompare
-                ? `Comparing ${compareDevices.length} ${activeSectionLabel || "devices"} side-by-side.`
+                ? `Comparing ${compareDevices.length} ${activeSectionLabel || "devices"} side by side.`
                 : compareDevices.length === 1
                   ? `1 ${activeSectionLabel?.replace(/s$/i, "") || "device"} selected. Add at least one more to compare.`
                   : "Select at least two devices below of the same category to unlock side-by-side comparisons."}
             </p>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <button type="button" disabled={!canCompare} onClick={handleShareComparison} className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold text-slate-700 transition hover:border-sky-400 hover:text-sky-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-slate-600 dark:text-slate-200 dark:hover:text-sky-300">Share link</button>
             <button type="button" disabled={!canCompare} onClick={handleSaveComparison} className="rounded-lg border border-sky-400/40 bg-sky-400/10 px-3 py-2 text-sm font-semibold text-sky-700 transition hover:bg-sky-400/20 disabled:cursor-not-allowed disabled:opacity-40 dark:text-sky-300">Save comparison</button>
             <a

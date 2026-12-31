@@ -35,7 +35,7 @@ Errors use `{ "message": "...", "code": "...", "requestId": "..." }`. The health
 |---|---|
 | `page` | Positive integer, default `1` |
 | `limit` | Positive integer, default `24`, maximum `100` |
-| `q` | Optional substring search over brand/model, truncated to 100 characters |
+| `q` | Optional search over brand and model together, truncated to 100 characters; matches the whole phrase, or every word in any order |
 | `category` | Optional category name/alias, up to 60 characters; common aliases are phones, laptops, tablets, earbuds, headphones, and TVs |
 | `brand` | Optional case-insensitive exact brand match, up to 60 characters |
 | `availability` | `all` (default), `available`, or `unavailable` |

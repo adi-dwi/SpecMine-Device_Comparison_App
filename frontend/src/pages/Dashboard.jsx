@@ -1,7 +1,9 @@
 import { Link, Navigate, useLocation } from "react-router-dom";
 import { FiBookmark, FiCompass, FiGrid, FiShield, FiSliders } from "react-icons/fi";
 import { useAuth } from "../context/useAuth";
+import { usePageTitle } from "../hooks/usePageTitle";
 const Dashboard = () => {
+  usePageTitle("Dashboard");
   const { user, isAuthenticated, isLoading } = useAuth();
   const location = useLocation();
   if (!isLoading && !isAuthenticated) return <Navigate to="/login" state={{ from: location }} replace />;

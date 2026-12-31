@@ -122,7 +122,7 @@ const router = createBrowserRouter([
         },
         {
           path:"*",
-          element:<NotFound title="404" message="This page does not exist."/>
+          element:<NotFound />
         }
       ],
     },

@@ -65,18 +65,14 @@ test("getDevicesInRange collects every page once and retries after a failure", a
   });
 });
 
-test("searchDevices finds a full name when brand and model match separately", async () => {
+test("searchDevices tidies the spacing and sends one request", async () => {
   const calls = [];
   await withFetch(async (url) => {
     const params = new URL(url, "http://localhost").searchParams;
-    calls.push([params.get("brand"), params.get("q"), params.get("limit")]);
-    const found = params.get("brand") === "Apple" && params.get("q") === "iPhone 11";
-    return jsonResponse({ data: found ? [{ id: 1 }] : [], meta: { page: 1, total: found ? 1 : 0, totalPages: 1 } });
+    calls.push([params.get("q"), params.get("limit")]);
+    return jsonResponse({ data: [], meta: { page: 1, total: 0, totalPages: 0 } });
   }, async () => {
-    assert.deepEqual((await searchDevices({ q: " Apple  iPhone 11 ", limit: 8 })).data, [{ id: 1 }]);
-    assert.deepEqual(calls, [[null, "Apple iPhone 11", "8"], ["Apple", "iPhone 11", "8"]]);
-    calls.length = 0;
-    await searchDevices({ q: "Nothingness" });
-    assert.equal(calls.length, 1);
+    await searchDevices({ q: " Apple  iPhone 11 ", limit: 8 });
+    assert.deepEqual(calls, [["Apple iPhone 11", "8"]]);
   });
 });

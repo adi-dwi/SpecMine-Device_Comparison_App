@@ -6,7 +6,9 @@ import { getSpecValue } from "../CompareLogic/specExtractors";
 const CompareRow = ({ spec, devices, gridTemplate }) => {
   const values = devices.map((device) => getSpecValue(device, spec));
 
+  // When every device is level, none of them is the best.
   const bestIndices = getBestIndices(spec, values);
+  const hasLeader = bestIndices.length < devices.length;
   const specLabel = spec.replace(/([a-z])([A-Z])/g, "$1 $2");
 
   return (
@@ -20,7 +22,7 @@ const CompareRow = ({ spec, devices, gridTemplate }) => {
           key={device?.id ?? `${spec}-${index}`}
           device={device}
           spec={spec}
-          isBest={bestIndices.includes(index)}
+          isBest={hasLeader && bestIndices.includes(index)}
         />
       ))}
     </div>
