@@ -20,7 +20,7 @@ const createAuthRequest = async (path, body, token, methodOverride) => {
   if (token) {
     headers.Authorization = `Bearer ${token}`;
   }
-  if (path === "/login" || path === "/verification/confirm") {
+  if (["/login", "/register", "/verification/confirm"].includes(path)) {
     headers["X-Session-Mode"] = "cookie";
   }
 
@@ -51,8 +51,12 @@ const verifyCookieSession = async () => {
   }
 };
 
-// Sends a code; the account exists only after confirmRegistration.
-const registerUser = (payload) => createAuthRequest("/register", payload);
+// Signs the new user in, or answers with a verification when a code was emailed.
+// The account then exists only after confirmRegistration.
+const registerUser = async (payload) => {
+  const data = await createAuthRequest("/register", payload);
+  return data.verification ? data : verifyCookieSession();
+};
 const confirmCode = (payload) => createAuthRequest("/verification/confirm", payload);
 const confirmRegistration = async (payload) => {
   await confirmCode(payload);

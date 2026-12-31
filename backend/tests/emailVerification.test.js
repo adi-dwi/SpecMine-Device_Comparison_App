@@ -37,7 +37,7 @@ const setUp = async (t, { mailStatus = 201 } = {}) => {
   t.mock.method(getPool(), "connect", async () => ({ query, on() {}, off() {}, release() {} }));
   t.mock.method(console, "error", () => {});
 
-  const settings = { BREVO_API_KEY: "test-key", EMAIL_FROM: "sender@example.com", BREVO_API_URL: "http://mail.test/send" };
+  const settings = { EMAIL_CODES: "on", BREVO_API_KEY: "test-key", EMAIL_FROM: "sender@example.com", BREVO_API_URL: "http://mail.test/send" };
   Object.assign(process.env, settings);
   const realFetch = globalThis.fetch;
   t.mock.method(globalThis, "fetch", async (url, options) => {

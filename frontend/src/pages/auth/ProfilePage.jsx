@@ -239,7 +239,7 @@ const ProfilePage = () => {
                 </label>
               </div>
 
-              {!isEmailChanged && !user.emailVerified && (
+              {!isEmailChanged && user.canVerifyEmail && (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-sky-50 px-4 py-3 text-sm text-slate-700 dark:bg-sky-500/10 dark:text-slate-200">
                   This email address isn't verified yet.
                   <button
@@ -260,7 +260,7 @@ const ProfilePage = () => {
                   name="currentPassword"
                   value={profileForm.currentPassword}
                   onChange={handleProfileChange}
-                  hint="Needed to change your email address. We'll send a code to the new one."
+                  hint="Needed to change your email address."
                   autoComplete="current-password"
                   placeholder="Enter current password"
                   boxClassName={passwordBoxClass}

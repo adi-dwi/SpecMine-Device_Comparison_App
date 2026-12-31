@@ -1,6 +1,9 @@
 const DEFAULT_API_URL = "https://api.brevo.com/v3/smtp/email";
 const TIMEOUT_MS = 10_000;
 
+// Off unless switched on, so registering works without an email service.
+const areEmailCodesOn = () => String(process.env.EMAIL_CODES ?? "").trim().toLowerCase() === "on";
+
 const isProduction = () => String(process.env.NODE_ENV).toLowerCase() === "production";
 
 const mailError = (detail) => {
@@ -56,4 +59,4 @@ const sendCodeEmail = (to, code, minutes) => sendMail({
 </div>`,
 });
 
-export { sendCodeEmail };
+export { areEmailCodesOn, sendCodeEmail };

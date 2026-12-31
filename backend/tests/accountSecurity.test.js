@@ -68,14 +68,14 @@ test("a wrong password on an older hash costs as much as an unknown email", asyn
   const costs = [];
   const { scrypt } = crypto;
   t.mock.method(crypto, "scrypt", (password, saltValue, length, options, callback) => {
-    costs.push(options.N * options.p);
+    costs.push(options.N * options.r * options.p);
     return scrypt(password, saltValue, length, options, callback);
   });
 
   assert.equal((await send("POST", "/login", { email: "nobody@example.com", password: "wrong password" })).status, 401);
   const unknownEmailCost = Math.max(...costs.splice(0));
   assert.equal((await send("POST", "/login", { email: user.email, password: "wrong password" })).status, 401);
-  assert.ok(costs.reduce((sum, cost) => sum + cost, 0) >= unknownEmailCost);
+  assert.equal(costs.reduce((sum, cost) => sum + cost, 0), unknownEmailCost);
 });
 
 test("password guesses against one account stop at ten, whatever address they come from", async (t) => {
@@ -104,7 +104,22 @@ test("a correct password clears earlier wrong guesses", async (t) => {
   assert.equal((await login(11, "wrong password")).status, 401);
 });
 
-test("changing the email address needs the current password and leaves the old one until it is verified", async (t) => {
+test("with codes off, a new email address applies at once but still needs the current password", async (t) => {
+  const { user, queries } = mockAccount(t, await hashPassword(PASSWORD), "direct-mover");
+  const { send } = await startServer(t);
+  const update = (body) => send("PUT", "/profile", body, signedIn);
+  const newEmails = () => queries.filter(({ sql }) => sql.includes("UPDATE users")).map(({ params }) => params[2]);
+
+  assert.equal((await update({ email: "direct@example.com" })).status, 400);
+  assert.equal((await update({ email: "direct@example.com", currentPassword: "wrong password" })).status, 401);
+  assert.deepEqual(newEmails(), []);
+  assert.equal((await update({ name: user.name, email: "direct@example.com", currentPassword: PASSWORD })).status, 200);
+  assert.deepEqual(newEmails(), ["direct@example.com"]);
+});
+
+test("with codes on, changing the email address leaves the old one until the new one is verified", async (t) => {
+  process.env.EMAIL_CODES = "on";
+  t.after(() => { delete process.env.EMAIL_CODES; });
   const { user, queries } = mockAccount(t, await hashPassword(PASSWORD), "mover");
   t.mock.method(console, "info", () => {});
   const { send } = await startServer(t);
@@ -126,7 +141,7 @@ test("changing the email address needs the current password and leaves the old o
   assert.equal(data.user.email, user.email);
   assert.equal(data.verification.email, "new@example.com");
   assert.deepEqual(requests()[0].params.slice(1, 4), ["change", "new@example.com", user.id]);
-  assert.equal(queries.some(({ sql }) => sql.includes("UPDATE users") && sql.includes("email =")), false);
+  assert.ok(queries.filter(({ sql }) => sql.includes("UPDATE users")).every(({ params }) => params[2] === null));
 });
 
 test("signed-in browsers can be listed without tokens and the others signed out", async (t) => {

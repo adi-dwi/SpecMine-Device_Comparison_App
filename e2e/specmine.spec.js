@@ -4,6 +4,9 @@ const { test, expect } = require("@playwright/test");
 const apiURL = process.env.SPECMINE_E2E_API_URL || "http://127.0.0.1:18000";
 const apiOrigin = new URL(apiURL).origin;
 
+// Set SPECMINE_E2E_EMAIL_CODES=on when the API runs with EMAIL_CODES=on.
+const emailCodes = process.env.SPECMINE_E2E_EMAIL_CODES === "on";
+
 // Stands in for the email service. Start the API with BREVO_API_KEY and EMAIL_FROM
 // set to anything, and BREVO_API_URL=http://127.0.0.1:18025.
 const sentCodes = new Map();
@@ -81,7 +84,7 @@ test("real API session, catalog, library, share URL, responsive layout, and acce
   await page.getByLabel("Password", { exact: true }).fill("SpecMineBrowserTest2026!");
   await page.getByLabel("Confirm Password", { exact: true }).fill("SpecMineBrowserTest2026!");
   await page.getByRole("button", { name: "Register" }).click();
-  await enterCode(page, email);
+  if (emailCodes) await enterCode(page, email);
   await expect(page).toHaveURL(/\/$/);
   await expect(page.getByRole("heading", { name: "What do you need it for?" })).toBeVisible();
   await waitForApi();
@@ -323,11 +326,13 @@ test("accounts are protected from sign-up to sign-out", async ({ page, browser }
   await page.getByRole("button", { name: "Show password" }).click();
   await expect(passwordField()).toHaveAttribute("type", "text");
   await page.getByRole("button", { name: "Register" }).click();
-  await expect(page.getByRole("button", { name: /Send a new code in/ })).toBeDisabled();
-  await page.getByLabel("Code", { exact: true }).fill(sentCodes.get(email) === "000000" ? "111111" : "000000");
-  await page.getByRole("button", { name: "Verify email" }).click();
-  await expect(page.getByRole("alert")).toContainText("That code isn't right");
-  await enterCode(page, email);
+  if (emailCodes) {
+    await expect(page.getByRole("button", { name: /Send a new code in/ })).toBeDisabled();
+    await page.getByLabel("Code", { exact: true }).fill(sentCodes.get(email) === "000000" ? "111111" : "000000");
+    await page.getByRole("button", { name: "Verify email" }).click();
+    await expect(page.getByRole("alert")).toContainText("That code isn't right");
+    await enterCode(page, email);
+  }
   await expect(page).toHaveURL(/\/$/);
 
   // A second browser is sent to the login page and back to the page it asked for.
@@ -357,8 +362,9 @@ test("accounts are protected from sign-up to sign-out", async ({ page, browser }
   await expect(page.getByText("Current password is incorrect")).toBeVisible();
   await page.getByLabel("Current Password", { exact: true }).fill(password);
   await page.getByRole("button", { name: "Save Changes" }).click();
-  await enterCode(page, newEmail);
-  await expect(page.getByText("Email address verified")).toBeVisible();
+  if (emailCodes) await enterCode(page, newEmail);
+  await expect(page.getByText(emailCodes ? "Email address verified" : "Profile updated successfully")).toBeVisible();
+  await expect(page.getByText("isn't verified yet")).toHaveCount(0);
   await expect(page.getByLabel("Email")).toHaveValue(newEmail);
 
   await page.getByRole("button", { name: "Password", exact: true }).click();

@@ -10,8 +10,8 @@ import {
 } from "../repositories/verificationRepository.js";
 import { sendData } from "../utils/apiResponse.js";
 import { createHitCounter } from "../utils/hitCounter.js";
-import { sendCodeEmail } from "../utils/mailer.js";
-import { startSession } from "../utils/startSession.js";
+import { areEmailCodesOn, sendCodeEmail } from "../utils/mailer.js";
+import { formatUserResponse, startSession } from "../utils/startSession.js";
 import { validateCodePayload, validateUuid } from "../validators/requestValidators.js";
 
 const MAX_EMAILS_PER_HOUR = 6;
@@ -55,6 +55,7 @@ const startVerification = async (req, details) => {
 
 const requestVerification = async (req, res, next) => {
   try {
+    if (!areEmailCodesOn()) throw fail(409, "CONFLICT", "Email codes are switched off");
     if (req.user.emailVerified) throw fail(409, "CONFLICT", "Your email address is already verified");
     const verification = await startVerification(req, { purpose: "verify", email: req.user.email, userId: req.user.id });
     sendData(res, 202, { verification });
@@ -94,7 +95,7 @@ const confirmCode = async (req, res, next) => {
     }
 
     if (result.purpose === "register") await startSession(req, res, 201, result.user);
-    else sendData(res, 200, { user: result.user });
+    else sendData(res, 200, { user: formatUserResponse(result.user) });
   } catch (error) { next(error); }
 };
 

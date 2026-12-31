@@ -24,7 +24,7 @@ Errors use `{ "message": "...", "code": "...", "requestId": "..." }`. The health
 | `GET /api/devices/brands` | Optional `category` | `200` with an array of brand names in `data` |
 | `GET /api/devices/:id` | Device ID in path | `200` with one normalized device in `data`; `404` if missing |
 | `GET /api/devices/:id/similar` | Device ID in path | `200` with up to four devices from the same category, closest first by price, screen size, RAM, and launch year; `404` if the device is missing |
-| `POST /api/auth/register` | `{ name, email, password }` | `202` with `{ data: { verification: { id, email, resendAfterSeconds, codeMinutes } } }`; no account exists yet |
+| `POST /api/auth/register` | `{ name, email, password }` | `202` with `{ data: { verification: { id, email, resendAfterSeconds, codeMinutes } } }`; no account exists yet. With `EMAIL_CODES` off, `201` answered like login |
 | `POST /api/auth/verification/confirm` | `{ verificationId, code }` | `201` for a new account, answered like login; `200` with the user when an existing address was verified or changed |
 | `POST /api/auth/verification/resend` | `{ verificationId }` | `200`; the earlier code stops working |
 | `POST /api/auth/login` | `{ email, password }` | `200`; default response includes `{ data: { token, expiresAt, user } }` |
@@ -59,7 +59,7 @@ Cookie-authenticated state-changing requests must include an `Origin` that match
 |---|---|---|
 | `GET /api/auth/me` | — | `200` with `{ data: { user } }` |
 | `POST /api/auth/logout` | — | `204`; revokes the current session |
-| `PUT /api/auth/profile` | At least one of `name` (max 80 chars) or `email` (max 254, valid format); a new email also needs `currentPassword` | `200` with the user; a new email adds `verification` and applies once confirmed |
+| `PUT /api/auth/profile` | At least one of `name` (max 80 chars) or `email` (max 254, valid format); a new email also needs `currentPassword` | `200` with the user; a new email adds `verification` and applies once confirmed. With `EMAIL_CODES` off it applies at once |
 | `PUT /api/auth/password` | `{ currentPassword, newPassword }`; new password 8–128 chars | `200`; current user sessions are revoked |
 | `POST /api/auth/verification` | — | `202` like register; emails a code for the account's own unverified address |
 | `GET /api/auth/sessions` | — | `200` with `{ data: { sessions } }`; each has `id`, `createdAt`, `expiresAt`, and `isCurrent` |

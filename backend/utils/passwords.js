@@ -57,6 +57,13 @@ const needsRehash = (storedHash) => {
 
 // Matches no password. Checking against it makes a login for an unknown email
 // take as long as one with a wrong password.
-const UNKNOWN_USER_HASH = formatHash(CURRENT_COST, "0".repeat(SALT_LENGTH * 2), "0".repeat(KEY_LENGTH * 2));
+const unmatchedHash = (cost) => formatHash(cost, "0".repeat(SALT_LENGTH * 2), "0".repeat(KEY_LENGTH * 2));
+const UNKNOWN_USER_HASH = unmatchedHash(CURRENT_COST);
 
-export { hashPassword, needsRehash, UNKNOWN_USER_HASH, verifyPassword };
+// Costs exactly what a check against an older hash falls short of a current one.
+const LEGACY_SHORTFALL_HASH = unmatchedHash({
+  ...LEGACY_COST,
+  p: (CURRENT_COST.N * CURRENT_COST.p) / LEGACY_COST.N - LEGACY_COST.p,
+});
+
+export { hashPassword, LEGACY_SHORTFALL_HASH, needsRehash, UNKNOWN_USER_HASH, verifyPassword };
