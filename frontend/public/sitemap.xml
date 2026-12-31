@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://specmine.vercel.app/</loc></url>
+  <url><loc>https://specmine.vercel.app/devices</loc></url>
+  <url><loc>https://specmine.vercel.app/devices/laptops</loc></url>
+  <url><loc>https://specmine.vercel.app/devices/tablets</loc></url>
+  <url><loc>https://specmine.vercel.app/devices/earbuds</loc></url>
+  <url><loc>https://specmine.vercel.app/devices/headphones</loc></url>
+  <url><loc>https://specmine.vercel.app/devices/tvs</loc></url>
+  <url><loc>https://specmine.vercel.app/finder</loc></url>
+  <url><loc>https://specmine.vercel.app/compare</loc></url>
+  <url><loc>https://specmine.vercel.app/brands</loc></url>
+  <url><loc>https://specmine.vercel.app/guides</loc></url>
+  <url><loc>https://specmine.vercel.app/guides/phones</loc></url>
+  <url><loc>https://specmine.vercel.app/guides/tablets</loc></url>
+  <url><loc>https://specmine.vercel.app/guides/laptops</loc></url>
+  <url><loc>https://specmine.vercel.app/guides/tvs</loc></url>
+  <url><loc>https://specmine.vercel.app/guides/earbuds</loc></url>
+  <url><loc>https://specmine.vercel.app/guides/headphones</loc></url>
+  <url><loc>https://specmine.vercel.app/specs</loc></url>
+  <url><loc>https://specmine.vercel.app/about</loc></url>
+</urlset>

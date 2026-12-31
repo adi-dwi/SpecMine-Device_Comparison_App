@@ -62,7 +62,7 @@ const ResultCard = ({ entry, rank, isSelected, onToggleCompare }) => {
         <ul className="mt-3 space-y-1.5 text-sm text-slate-700 dark:text-slate-200">
           {reasons.map((reason) => (
             <li key={reason.key} className="flex items-start gap-2">
-              <FiCheck className="mt-0.5 shrink-0 text-sky-600 dark:text-sky-300" />
+              <FiCheck className="mt-0.5 shrink-0 text-sky-700 dark:text-sky-300" />
               <span>{reason.text}</span>
             </li>
           ))}
@@ -81,7 +81,7 @@ const ResultCard = ({ entry, rank, isSelected, onToggleCompare }) => {
           onClick={() => onToggleCompare(device)}
           className={`rounded-lg px-3 py-2 text-sm font-semibold transition ${
             isSelected
-              ? "bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-300"
+              ? "bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
               : "bg-sky-500/10 text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
           }`}
         >

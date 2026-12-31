@@ -225,7 +225,7 @@ const DeviceDetailsPage = () => {
                 {isRecorded(device.brand) && (
                   <Link
                     to={getBrandPath(device.brand, activeSectionKey)}
-                    className="text-sm font-bold uppercase tracking-[0.32em] text-sky-600 hover:underline hover:underline-offset-4 dark:text-sky-300"
+                    className="text-sm font-bold uppercase tracking-[0.32em] text-sky-700 hover:underline hover:underline-offset-4 dark:text-sky-300"
                   >
                     {device.brand}
                   </Link>
@@ -233,8 +233,8 @@ const DeviceDetailsPage = () => {
                 <span
                   className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-semibold ${
                     device.available
-                      ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-300"
-                      : "bg-rose-500/10 text-rose-600 dark:text-rose-300"
+                      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                      : "bg-rose-500/10 text-rose-700 dark:text-rose-300"
                   }`}
                 >
                   <FiCheckCircle className="text-sm" />
@@ -258,7 +258,7 @@ const DeviceDetailsPage = () => {
                     className="inline-flex items-center gap-3 rounded-full bg-sky-50 px-5 py-3 text-sm font-semibold text-slate-800 ring-1 ring-sky-100 dark:bg-slate-800 dark:text-slate-100 dark:ring-slate-700"
                   >
                     {React.createElement(icon, {
-                      className: "text-base text-sky-600 dark:text-sky-300",
+                      className: "text-base text-sky-700 dark:text-sky-300",
                     })}
                     <span>{label}</span>
                   </div>
@@ -273,7 +273,7 @@ const DeviceDetailsPage = () => {
                   disabled={!canSelectMore}
                   className={`rounded-2xl px-6 py-4 text-base font-bold shadow-lg shadow-sky-500/10 transition ${
                     isSelectedForCompare
-                      ? "bg-rose-500/10 text-rose-600 hover:bg-rose-500/20 dark:text-rose-300"
+                      ? "bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
                       : "bg-sky-600 text-white hover:bg-sky-700"
                   } ${!canSelectMore ? "cursor-not-allowed opacity-50" : ""}`}
                 >
@@ -307,7 +307,7 @@ const DeviceDetailsPage = () => {
               <h2 className="text-3xl font-black tracking-tight text-slate-900 dark:text-slate-50">
                 Technical Specifications
               </h2>
-              <p className="mt-2 text-base text-slate-500 dark:text-slate-400">
+              <p className="mt-2 text-base text-slate-600 dark:text-slate-400">
                 {completeness.available} of {completeness.total} specs recorded. Select a spec's name to see what it means.
               </p>
             </div>
@@ -334,7 +334,7 @@ const DeviceDetailsPage = () => {
                   <div className="space-y-4">
                     {group.items.map((item) => (
                       <div key={item.label} className="grid gap-1">
-                        <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-400 dark:text-slate-500">
+                        <p className="text-xs font-bold uppercase tracking-[0.22em] text-slate-500 dark:text-slate-400">
                           {getTermForField(item.key) ? (
                             <Link
                               to={`/specs#${getTermForField(item.key).id}`}
@@ -363,7 +363,7 @@ const DeviceDetailsPage = () => {
             <h2 id="similar-devices-heading" className="text-2xl font-black tracking-tight text-slate-900 dark:text-slate-50">
               Similar Devices
             </h2>
-            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Closest matches by price, screen size, RAM, and launch year.
             </p>
             <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -389,7 +389,7 @@ const DeviceDetailsPage = () => {
           <div className="mt-6 divide-y divide-slate-200 dark:divide-slate-800">
             {specs.map(([key, value]) => (
               <div key={key} className="grid gap-2 py-4 md:grid-cols-[220px_1fr] md:gap-4">
-                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400 dark:text-slate-500">
+                <p className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500 dark:text-slate-400">
                   {formatLabel(key)}
                 </p>
                 <p className="text-sm font-medium text-slate-700 dark:text-slate-200">

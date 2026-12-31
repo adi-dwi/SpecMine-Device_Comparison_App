@@ -261,7 +261,6 @@ These instructions describe repository configuration; no live Vercel, Render, or
 | `npm start` | Start backend server (`node app.js`) |
 | `npm run dev` | Start backend with auto-reload (`nodemon app.js`) |
 | `npm run seed` | Destructively replace all devices from `data/db.json`; requires `SEED_REPLACE_CONFIRM=replace-device-catalog` |
-| `npm run import:mobiles` | Import phone data from a CSV file into `data/db.json` |
 
 ### Frontend (`frontend/package.json`)
 

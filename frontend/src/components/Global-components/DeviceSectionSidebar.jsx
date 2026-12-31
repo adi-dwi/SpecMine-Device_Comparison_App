@@ -77,7 +77,7 @@ const DeviceSectionSidebar = ({ activeSectionKey = "phones", title = "SpecMine",
                 </span>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-base font-semibold">{section.label}</p>
-                  <p className="truncate text-xs text-slate-500 dark:text-slate-400">
+                  <p className="truncate text-xs text-slate-600 dark:text-slate-400">
                     {section.key === activeSectionKey ? "Selected category" : "Browse section"}
                   </p>
                 </div>

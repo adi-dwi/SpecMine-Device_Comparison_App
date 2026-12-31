@@ -26,7 +26,7 @@ const CompareTable = () => {
 
     return (
       <div className="rounded-2xl border border-slate-200 bg-white/70 p-8 text-center shadow-sm dark:border-slate-700 dark:bg-slate-800/50">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/10 text-sky-600 dark:bg-sky-400/10 dark:text-sky-300">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-500/10 text-sky-700 dark:bg-sky-400/10 dark:text-sky-300">
           <FiAlertCircle className="text-2xl" />
         </div>
         <h3 className="mt-3 text-lg font-bold text-slate-900 dark:text-slate-100">
@@ -68,7 +68,8 @@ const CompareTable = () => {
         )}
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-slate-300 dark:border-slate-700">
+      {/* Clipping instead of scrolling on wide screens lets the header stay in view. */}
+      <div className="overflow-x-auto rounded-2xl lg:overflow-clip border border-slate-300 dark:border-slate-700">
         <div style={{ minWidth: `${136 + selectedDevices.length * 130}px` }}>
           <CompareHeader devices={selectedDevices} leads={leads} gridTemplate={gridTemplate} />
 

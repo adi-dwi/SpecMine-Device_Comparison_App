@@ -159,7 +159,7 @@ const Home = () => {
             {authToast.type === "logout" ? (
               <FiLogOut className="text-base text-amber-600 dark:text-amber-400" />
             ) : (
-              <FiCheckCircle className="text-base text-emerald-600 dark:text-emerald-400" />
+              <FiCheckCircle className="text-base text-emerald-700 dark:text-emerald-400" />
             )}
             <span>{authToast.message}</span>
           </div>
@@ -179,7 +179,7 @@ const Home = () => {
                 Compare{" "}
                 <span
                   key={DEVICE_TYPES[activeDeviceTypeIndex]}
-                  className="inline-block text-sky-600 animate-word-cycle dark:text-sky-300"
+                  className="inline-block text-sky-700 animate-word-cycle dark:text-sky-300"
                 >
                   {DEVICE_TYPES[activeDeviceTypeIndex]}
                 </span>
@@ -264,7 +264,7 @@ const Home = () => {
                 <span className="block text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</span>
                 <span className="mt-1 block text-sm text-slate-600 dark:text-slate-400">{detail}</span>
               </span>
-              <FiArrowRight className="shrink-0 text-lg text-sky-600 transition group-hover:translate-x-1 dark:text-sky-300" />
+              <FiArrowRight className="shrink-0 text-lg text-sky-700 transition group-hover:translate-x-1 dark:text-sky-300" />
             </Link>
           ))}
         </div>

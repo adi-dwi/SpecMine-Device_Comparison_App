@@ -292,6 +292,20 @@ test("brand pages and comparisons help narrow down a choice", async ({ page }) =
   expect(pageErrors).toEqual([]);
 });
 
+test("the compare picker adds the version that was chosen", async ({ page }) => {
+  const { data } = await (await fetch(`${apiURL}/api/devices?category=phones&q=${encodeURIComponent("iPhone 16 Pro Max")}`)).json();
+  const versions = data.filter((device) => device.model === "iPhone 16 Pro Max");
+  expect(versions.length).toBeGreaterThan(1);
+  const wanted = versions[1];
+
+  await page.goto("/compare");
+  await page.getByPlaceholder(/^Search a/).fill("iPhone 16 Pro Max");
+  await page.locator("form li button", { hasText: `${wanted.ram}, ${wanted.storage}` }).click();
+  await page.getByPlaceholder(/^Search a/).fill("iPhone 16 Pro Max");
+  await page.locator("form li button", { hasText: `${versions[0].ram}, ${versions[0].storage}` }).click();
+  await expect(page).toHaveURL(new RegExp(`devices=${wanted.id}(,|%2C)${versions[0].id}$`));
+});
+
 test("ranking by speed says which phones it covers", async ({ page }) => {
   await page.goto("/finder?category=phones&budget=50000&needs=speed");
   await expect(page.getByText(/Speed covers only \d+ phones: those launched in 2023 or later/)).toContainText("left out");

@@ -60,7 +60,7 @@ const DeviceCard = ({ device, isSelected, onToggleCompare, compareLabel = "Add t
         {available !== undefined && (
           <p
             className={`text-xs font-medium ${
-              available ? "text-emerald-400" : "text-rose-400"
+              available ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"
             }`}
           >
             {available ? "Available" : "Out of stock"}
@@ -75,8 +75,8 @@ const DeviceCard = ({ device, isSelected, onToggleCompare, compareLabel = "Add t
         }}
         className={`mt-4 w-full rounded-md py-2 text-sm font-medium transition ${
           isSelected
-            ? "bg-rose-500/10 text-rose-500 hover:bg-rose-500/20 dark:text-rose-300"
-            : "bg-sky-500/10 text-sky-600 hover:bg-sky-500/20 dark:text-sky-300"
+            ? "bg-rose-500/10 text-rose-700 hover:bg-rose-500/20 dark:text-rose-300"
+            : "bg-sky-500/10 text-sky-700 hover:bg-sky-500/20 dark:text-sky-300"
         }`}
       >
         {isSelected ? "Remove from Compare" : compareLabel}

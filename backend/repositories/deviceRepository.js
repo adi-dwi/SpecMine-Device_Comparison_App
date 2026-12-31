@@ -15,25 +15,6 @@ const buildDeviceFromRow = (row) => {
   return normalizeDevice(rowFields);
 };
 
-const getAllDevices = async (limit) => {
-  const params = [];
-  let sql = `
-    SELECT *
-    FROM devices
-    ORDER BY
-      CASE WHEN id ~ '^[0-9]+$' THEN id::int END NULLS LAST,
-      id
-  `;
-
-  if (Number.isInteger(limit) && limit > 0) {
-    params.push(limit);
-    sql += " LIMIT $1";
-  }
-
-  const { rows } = await query(sql, params);
-  return rows.map(buildDeviceFromRow).filter((device) => device !== null);
-};
-
 const getDeviceCatalog = async (filters) => {
   const { countSql, dataSql, params, filterParams } = buildDeviceCatalogQuery(filters);
   const [countResult, dataResult] = await Promise.all([
@@ -82,4 +63,4 @@ const getDevicesByIds = async (ids) => {
   return rows.map(buildDeviceFromRow).filter((device) => device !== null);
 };
 
-export { getAllDevices, getDeviceById, getDeviceBrands, getDeviceCatalog, getDevicesByIds, getSimilarDevices };
+export { getDeviceById, getDeviceBrands, getDeviceCatalog, getDevicesByIds, getSimilarDevices };

@@ -248,7 +248,7 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
       <div className="flex flex-col gap-7">
         <section className="space-y-5 rounded-[30px] border border-slate-200/80 bg-white/90 p-6 shadow-[0_18px_60px_-45px_rgba(15,23,42,0.35)] dark:border-slate-700 dark:bg-slate-900/70">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.28em] text-sky-600 dark:text-sky-300">
+            <p className="text-sm font-semibold uppercase tracking-[0.28em] text-sky-700 dark:text-sky-300">
               Device Index
             </p>
             <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-900 dark:text-slate-50 md:text-5xl">
@@ -258,7 +258,7 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
               {activeSection.description}
             </p>
             {searchTerm && (
-              <p className="mt-3 text-sm text-sky-600 dark:text-sky-300">
+              <p className="mt-3 text-sm text-sky-700 dark:text-sky-300">
                 Search results for "{searchTerm}"
                 <button
                   onClick={() => updateQuery({ search: "" })}
@@ -470,7 +470,7 @@ const DevicesPage = ({ sectionKey = "phones" }) => {
           <div className="fixed bottom-6 right-6 z-[80] flex items-center gap-3 rounded-full border border-slate-300 bg-white/95 px-5 py-3 shadow-lg backdrop-blur-xl transition-all duration-300 dark:border-slate-700 dark:bg-slate-900/95 sm:bottom-28 sm:right-8">
             <span className="flex h-2.5 w-2.5 rounded-full bg-emerald-500" />
             <p className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-              Ready to compare <span className="font-bold text-sky-600 dark:text-sky-400">{selectedDevices.length}</span>/3
+              Ready to compare <span className="font-bold text-sky-700 dark:text-sky-400">{selectedDevices.length}</span>/3
             </p>
             <button
               onClick={() => navigate("/compare")}

@@ -1,17 +1,9 @@
 import React, { useMemo } from "react";
-import { getDeviceName, isRecorded, isSameModel } from "../../../utils/deviceSpecs";
+import { getNameAmong } from "../../../utils/deviceSpecs";
 import { getDeviceSectionKey } from "../../devices/deviceSections";
 import { getSuitability } from "../CompareLogic/suitability";
 
 const listFormat = new Intl.ListFormat("en-IN", { type: "conjunction" });
-
-// Two versions of one model need their memory in the name to tell them apart.
-const getLabel = (device, devices) => {
-  const name = getDeviceName(device);
-  const hasTwin = devices.some((other) => other.id !== device.id && isSameModel(other, device));
-  const version = [device.ram, device.storage].filter(isRecorded).join(", ");
-  return hasTwin && version ? `${name} (${version})` : name;
-};
 
 const Suitability = ({ devices }) => {
   const sectionKey = getDeviceSectionKey(devices[0]);
@@ -26,7 +18,7 @@ const Suitability = ({ devices }) => {
       <div className={`mt-5 grid gap-6 ${devices.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
         {devices.map((device, index) => (
           <article key={device.id}>
-            <h3 className="font-semibold text-slate-900 dark:text-slate-100">Pick the {getLabel(device, devices)} for</h3>
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100">Pick the {getNameAmong(device, devices)} for</h3>
             {reasons[index].length > 0 ? (
               <ul className="mt-3 space-y-3">
                 {reasons[index].map(({ label, detail }) => (

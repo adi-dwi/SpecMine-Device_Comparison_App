@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  formatPrice, getBatteryMah, getDeviceName, getPlatform, getScreenInches, getStorageGb, isRecorded, uniqueModels,
+  formatPrice, getBatteryMah, getDeviceName, getNameAmong, getPlatform, getScreenInches, getStorageGb, isRecorded, uniqueModels,
 } from "./deviceSpecs.js";
 
 test("reads numbers from the formats used in the catalog", () => {
@@ -23,6 +23,14 @@ test("doesn't repeat a brand the model name already has", () => {
   assert.equal(getDeviceName({ brand: "OnePlus", model: "OnePlus 12" }), "OnePlus 12");
   assert.equal(getDeviceName({ brand: "Xiaomi", model: "14" }), "Xiaomi 14");
   assert.equal(getDeviceName({ model: "Pad 2" }), "Pad 2");
+});
+
+test("adds the version only when two devices share a name", () => {
+  const small = { id: "a", brand: "Apple", model: "iPhone 16", ram: "6GB", storage: "128 GB" };
+  const large = { ...small, id: "b", storage: "256 GB" };
+  const other = { id: "c", brand: "Google", model: "Pixel 8", ram: "8GB", storage: "128 GB" };
+  assert.equal(getNameAmong(large, [small, large]), "Apple iPhone 16 (6GB, 256 GB)");
+  assert.equal(getNameAmong(other, [small, other]), "Google Pixel 8");
 });
 
 test("keeps the first version of each model", () => {
