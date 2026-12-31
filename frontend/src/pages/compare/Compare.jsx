@@ -12,7 +12,7 @@ import { getDeviceSectionKey, getSectionMeta } from "../devices/deviceSections";
 import { useAuth } from "../../context/useAuth";
 import { saveComparison } from "../../Api/libraryApi";
 import { getDeviceById, getSimilarDevices } from "../../services/deviceServices";
-import { getDeviceName } from "../../utils/deviceSpecs";
+import { formatPrice, getDeviceName, getNameAmong, getVersion } from "../../utils/deviceSpecs";
 import { usePageTitle } from "../../hooks/usePageTitle";
 import { getSharedComparisonAction, parseSharedComparisonIds } from "../../utils/comparisonLink";
 
@@ -30,6 +30,7 @@ const Compare = () => {
   const [similarDevices, setSimilarDevices] = useState([]);
   const [matchups, setMatchups] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [pickerFailed, setPickerFailed] = useState(false);
   const [query, setQuery] = useState("");
   const [queryForApi, setQueryForApi] = useState("");
   const [activeSlot, setActiveSlot] = useState(0);
@@ -167,10 +168,14 @@ const Compare = () => {
           category: activeSectionKey || "",
           q: queryForApi,
         });
-        if (!cancelled) setAllDevices(data);
+        if (!cancelled) {
+          setAllDevices(data);
+          setPickerFailed(false);
+        }
       } catch (error) {
         if (!cancelled && error.name !== "AbortError") {
           setAllDevices([]);
+          setPickerFailed(true);
           console.error("Failed to fetch devices", error.message);
         }
       } finally {
@@ -220,7 +225,7 @@ const Compare = () => {
 
     return validDevices.map((device) => ({
       id: device.id,
-      label: getDeviceLabel(device),
+      label: [getDeviceLabel(device), getVersion(device)].filter(Boolean).join(" · "),
       value: getDeviceLabel(device),
     }));
   }, [filteredDevices, query]);
@@ -265,7 +270,7 @@ const Compare = () => {
   const handleSaveComparison = async () => {
     if (!isAuthenticated) { setSaveState("Sign in to save comparisons."); return; }
     try {
-      await saveComparison({ name: compareDevices.map(getDeviceLabel).join(" vs "), deviceIds: compareDevices.map((device) => device.id) });
+      await saveComparison({ name: compareDevices.map((device) => getNameAmong(device, compareDevices)).join(" vs "), deviceIds: compareDevices.map((device) => device.id) });
       setSaveState("Saved to your library.");
     } catch (error) { setSaveState(error.message); }
   };
@@ -311,13 +316,13 @@ const Compare = () => {
                 e.preventDefault();
                 document.getElementById("device-selector")?.scrollIntoView({ behavior: "smooth" });
               }}
-              className="inline-flex items-center gap-2 text-sm font-semibold text-sky-600 transition hover:text-sky-500 dark:text-sky-400"
+              className="inline-flex items-center gap-2 text-sm font-semibold text-sky-700 transition hover:text-sky-600 dark:text-sky-400"
             >
               Add / Change devices <FaArrowRight className="text-xs" />
             </a>
           </div>
         </div>
-        {saveState && <p className="text-sm font-medium text-sky-600 dark:text-sky-300">{saveState}</p>}
+        {saveState && <p className="text-sm font-medium text-sky-700 dark:text-sky-300">{saveState}</p>}
 
         {loading ? (
           <div className="animate-pulse rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-700 dark:bg-slate-800/50">
@@ -354,7 +359,7 @@ const Compare = () => {
               </p>
             </div>
             {activeSectionLabel && (
-              <span className="inline-flex items-center self-start rounded-full bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold text-sky-600 ring-1 ring-sky-400/20 dark:bg-sky-400/10 dark:text-sky-300">
+              <span className="inline-flex items-center self-start rounded-full bg-sky-500/10 px-3.5 py-1.5 text-xs font-semibold text-sky-700 ring-1 ring-sky-400/20 dark:bg-sky-400/10 dark:text-sky-300">
                 Category: {activeSectionLabel}
               </span>
             )}
@@ -368,31 +373,27 @@ const Compare = () => {
                 {compareSlots.map((device, index) => (
                   <React.Fragment key={index}>
                     <div
-                      role="button"
-                      tabIndex={0}
-                      onClick={() => setActiveSlot(index)}
-                      onKeyDown={(event) => {
-                        if (event.key === "Enter" || event.key === " ") {
-                          event.preventDefault();
-                          setActiveSlot(index);
-                        }
-                      }}
-                      className={`flex min-h-20 items-center justify-between rounded-2xl border px-4 py-4 text-left transition ${
+                      className={`relative flex min-h-20 items-center justify-between rounded-2xl border px-4 py-4 text-left transition ${
                         activeSlot === index
                           ? "border-sky-400/60 bg-white shadow-sm dark:border-sky-400/40 dark:bg-slate-800"
                           : "border-slate-200 bg-white/90 hover:border-slate-300 dark:border-slate-700 dark:bg-slate-800/70"
                       }`}
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-400 dark:text-slate-500">
+                        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-slate-500 dark:text-slate-400">
                           {`Slot ${index + 1}`}
                         </p>
-                        <p className="mt-1 truncate text-base font-semibold text-slate-900 dark:text-slate-100">
+                        <button
+                          type="button"
+                          aria-pressed={activeSlot === index}
+                          onClick={() => setActiveSlot(index)}
+                          className="mt-1 block max-w-full truncate text-left text-base font-semibold text-slate-900 after:absolute after:inset-0 after:rounded-2xl dark:text-slate-100"
+                        >
                           {device ? getDeviceLabel(device) : "Select a product"}
-                        </p>
+                        </button>
                         {device && (
                           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                            Rs {device.price?.toLocaleString("en-IN") || "N/A"}
+                            {[getVersion(device), formatPrice(device.price)].filter(Boolean).join(" · ")}
                           </p>
                         )}
                       </div>
@@ -400,11 +401,9 @@ const Compare = () => {
                       {device ? (
                         <button
                           type="button"
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            removeComparedDeviceAt(index);
-                          }}
-                          className="ml-3 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
+                          aria-label={`Remove ${getDeviceLabel(device)} from slot ${index + 1}`}
+                          onClick={() => removeComparedDeviceAt(index)}
+                          className="relative z-10 ml-3 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600 transition hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-200 dark:hover:bg-slate-600"
                         >
                           Remove
                         </button>
@@ -430,15 +429,10 @@ const Compare = () => {
                 <SearchBar
                   value={query}
                   onChange={setQuery}
-                  onSuggestionSelect={(value) => {
-                    setQuery(value);
-                    const matchedDevice = filteredDevices.find(
-                      (device) => getDeviceLabel(device).toLowerCase() === value.toLowerCase()
-                    );
-
-                    if (matchedDevice) {
-                      handleDevicePick(matchedDevice);
-                    }
+                  onSuggestionSelect={(_, suggestion) => {
+                    // By id, because versions of one model share a name.
+                    const picked = filteredDevices.find((device) => device.id === suggestion.id);
+                    if (picked) handleDevicePick(picked);
                   }}
                   suggestions={suggestions}
                   placeholder={`Search a ${activeSectionLabel?.replace(/s$/i, "") || "device"} for slot ${activeSlot + 1}`}
@@ -458,7 +452,7 @@ const Compare = () => {
                             {getDeviceLabel(device)}
                           </p>
                           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                            Rs {device.price?.toLocaleString("en-IN") || "N/A"}
+                            {[getVersion(device), formatPrice(device.price)].filter(Boolean).join(" · ")}
                           </p>
                         </div>
                         <span className="ml-3 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
@@ -468,7 +462,9 @@ const Compare = () => {
                     ))
                   ) : (
                     <p className="text-sm text-slate-500 dark:text-slate-400">
-                      No matching {activeSectionLabel || "devices"} found for this slot.
+                      {pickerFailed
+                        ? "Could not load devices. Check your connection and search again."
+                        : `No matching ${activeSectionLabel || "devices"} found for this slot.`}
                     </p>
                   )}
                 </div>

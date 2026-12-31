@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { GUIDES } from "./guides.js";
 import { SPEC_TERMS, getTermForField } from "./specTerms.js";
@@ -24,4 +25,9 @@ test("guide shortcuts open the finder with the same choices", () => {
 test("finds the explanation for a catalog field", () => {
   assert.equal(getTermForField("battery").id, "battery");
   assert.equal(getTermForField("price"), null);
+});
+
+test("the sitemap lists every guide", () => {
+  const sitemap = readFileSync(new URL("../../public/sitemap.xml", import.meta.url), "utf8");
+  for (const guide of GUIDES) assert.ok(sitemap.includes(`/guides/${guide.slug}</loc>`), guide.slug);
 });

@@ -59,7 +59,7 @@ const SearchBar = ({
   return (
     <form onSubmit={handleSubmit} className="relative w-full max-w-xl">
       <div className="relative">
-        <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+        <FaSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 dark:text-slate-400" />
         <input
           type="text"
           aria-label={placeholder}

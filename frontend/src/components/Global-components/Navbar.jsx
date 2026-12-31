@@ -9,7 +9,7 @@ const AUTH_TOAST_STORAGE_KEY = "auth_toast";
 
 const linkClass=({isActive}) =>
   isActive
-    ? "text-sky-600 dark:text-sky-400 font-semibold"
+    ? "text-sky-700 dark:text-sky-400 font-semibold"
     : "text-slate-700 hover:text-sky-600 dark:text-slate-300 dark:hover:text-sky-300";
 
 const menuLinkClass = ({ isActive }) =>
@@ -155,7 +155,7 @@ const Navbar = () => {
       </div>
 
       {logoutError ? (
-        <p role="alert" className="border-t border-rose-200 bg-rose-50 px-4 py-3 text-center text-sm text-rose-600 dark:border-rose-500/20 dark:bg-slate-900 dark:text-rose-300">
+        <p role="alert" className="border-t border-rose-200 bg-rose-50 px-4 py-3 text-center text-sm text-rose-700 dark:border-rose-500/20 dark:bg-slate-900 dark:text-rose-300">
           {logoutError}
         </p>
       ) : null}

@@ -86,3 +86,8 @@ test("comparison category aliases match the frontend categories", () => {
   assert.equal(getComparableCategory({ category: "notebook" }), "laptops");
   assert.equal(getComparableCategory({ category: null }), "phones");
 });
+
+test("a comparison of three long device names can be saved", () => {
+  const name = Array(3).fill("OnePlus 8T Cyberpunk 2077 Edition (12GB, 256 GB)").join(" vs ");
+  assert.equal(validateComparisonPayload({ name, deviceIds: ["1", "2", "3"] }).name, name);
+});

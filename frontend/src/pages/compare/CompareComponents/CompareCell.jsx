@@ -12,7 +12,7 @@ const CompareCell = ({ device, spec, isBest }) => {
     spec === "Availability"
       ? "text-slate-700 dark:text-slate-300"
       : isBest
-        ? "bg-emerald-500/10 text-emerald-600 font-semibold dark:text-emerald-300"
+        ? "bg-emerald-500/10 text-emerald-700 font-semibold dark:text-emerald-300"
         : "text-slate-600 dark:text-slate-400";
 
   if (formatted.type === "availability") {
@@ -20,7 +20,7 @@ const CompareCell = ({ device, spec, isBest }) => {
       <div className={`${baseClass} ${emphasisClass}`}>
         <span
           className={`inline-block rounded-full px-3 py-1 text-xs font-semibold ${
-            formatted.value ? "bg-green-500/10 text-green-400" : "bg-red-500/10 text-red-400"
+            formatted.value ? "bg-green-500/10 text-green-800 dark:text-green-400" : "bg-red-500/10 text-red-700 dark:text-red-400"
           }`}
         >
           {formatted.value ? "Available" : "Out of stock"}

@@ -51,6 +51,16 @@ const getModelKey = (device) => getDeviceName(device).toLowerCase().replace(/\s+
 
 export const isSameModel = (first, second) => getModelKey(first) === getModelKey(second);
 
+export const getVersion = (device) => [device?.ram, device?.storage].filter(isRecorded).join(", ");
+
+/** The name, with RAM and storage added when another device in the list is the same model. */
+export const getNameAmong = (device, devices) => {
+  const name = getDeviceName(device);
+  const hasTwin = devices.some((other) => other.id !== device.id && isSameModel(other, device));
+  const version = getVersion(device);
+  return hasTwin && version ? `${name} (${version})` : name;
+};
+
 /** Keep one entry per model: the first in the given order. */
 export const uniqueModels = (devices) => {
   const seen = new Set();

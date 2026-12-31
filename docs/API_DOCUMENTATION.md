@@ -68,7 +68,7 @@ Cookie-authenticated state-changing requests must include an `Origin` that match
 | `POST /api/library/favorites/:deviceId` | — | `201`; unknown device returns `404` |
 | `DELETE /api/library/favorites/:deviceId` | — | `204` |
 | `GET /api/library/comparisons` | — | `200` with saved comparisons |
-| `POST /api/library/comparisons` | `{ name?, deviceIds }`; 2–3 unique IDs, name max 80 chars | `201`; devices must exist and share a category |
+| `POST /api/library/comparisons` | `{ name?, deviceIds }`; 2–3 unique IDs, name max 200 chars | `201`; devices must exist and share a category |
 | `DELETE /api/library/comparisons/:comparisonId` | UUID in path | `204` |
 
 Registration requires a name (max 80), valid email, and password of 8–128 characters. New passwords are rejected when they are common, such as `Password@123`, or based on the person's name or email. A code works for 10 minutes and five tries, can be resent after 60 seconds up to three times, and only for the `verificationId` it was made for. Each address gets at most six emails an hour. `424` with `EMAIL_NOT_SENT` means the email service refused or failed, and `410` with `CODE_EXPIRED` means the code or request has ended. Login accepts existing passwords from 1–128 characters to avoid locking out older accounts.

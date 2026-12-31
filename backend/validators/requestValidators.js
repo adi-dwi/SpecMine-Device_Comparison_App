@@ -100,7 +100,7 @@ const validateComparisonPayload = (input) => {
   const body = getBodyObject(input);
   const name = body.name === undefined
     ? "Untitled comparison"
-    : readString(body, "name", "Comparison name", { max: 80 });
+    : readString(body, "name", "Comparison name", { max: 200 });
   if (!name) fail("Comparison name cannot be empty");
 
   if (!Array.isArray(body.deviceIds) || body.deviceIds.length < 2 || body.deviceIds.length > 3) {

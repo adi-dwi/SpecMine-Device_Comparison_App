@@ -6,7 +6,7 @@ import { useAuth } from "../context/useAuth";
 import { getLibrary, removeComparison, removeFavorite } from "../Api/libraryApi";
 import { usePageTitle } from "../hooks/usePageTitle";
 import { getDeviceById } from "../services/deviceServices";
-import { getDeviceName } from "../utils/deviceSpecs";
+import { getNameAmong } from "../utils/deviceSpecs";
 import { useCompare } from "./compare/context/useCompare";
 
 const Panel = ({ icon, title, children }) => (
@@ -22,7 +22,7 @@ const Panel = ({ icon, title, children }) => (
 const Empty = ({ text, to }) => (
   <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-500 dark:border-slate-600">
     <p>{text}</p>
-    <Link className="mt-3 inline-block font-semibold text-sky-600" to={to}>Get started →</Link>
+    <Link className="mt-3 inline-block font-semibold text-sky-700" to={to}>Get started →</Link>
   </div>
 );
 
@@ -79,11 +79,11 @@ const LibraryPage = () => {
   return (
     <section className="space-y-8">
       <div>
-        <p className="text-sm font-bold uppercase tracking-[.24em] text-sky-600">Personal workspace</p>
+        <p className="text-sm font-bold uppercase tracking-[.24em] text-sky-700">Personal workspace</p>
         <h1 className="mt-2 text-4xl font-black text-slate-900 dark:text-white">Your library</h1>
         <p className="mt-2 text-slate-600 dark:text-slate-400">Saved devices and comparisons, ready when your decision needs another look.</p>
       </div>
-      {error && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-rose-600 dark:bg-rose-950/40 dark:text-rose-200">{error}</p>}
+      {error && <p role="alert" className="rounded-xl bg-rose-50 p-4 text-rose-700 dark:bg-rose-950/40 dark:text-rose-200">{error}</p>}
       {!library && !error && <Spinner loading />}
       {library && (
         <div className="grid gap-5 lg:grid-cols-2">
@@ -92,10 +92,10 @@ const LibraryPage = () => {
             {library.favorites.map((device) => (
               <Row
                 key={device.id}
-                removeLabel={`Remove ${getDeviceName(device)} from favorites`}
+                removeLabel={`Remove ${getNameAmong(device, library.favorites)} from favorites`}
                 onRemove={() => removeItem("favorites", device.id, removeFavorite)}
               >
-                <Link to={`/devices/${device.id}`} className="font-semibold hover:text-sky-600">{getDeviceName(device)}</Link>
+                <Link to={`/devices/${device.id}`} className="font-semibold hover:text-sky-600">{getNameAmong(device, library.favorites)}</Link>
               </Row>
             ))}
           </Panel>

@@ -35,7 +35,7 @@ const GuidesPage = () => {
         <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="flex items-center gap-3 text-2xl font-bold text-slate-900 dark:text-slate-100">
-              <FiBookOpen className="text-sky-600 dark:text-sky-300" /> Specs explained
+              <FiBookOpen className="text-sky-700 dark:text-sky-300" /> Specs explained
             </h2>
             <p className="mt-2 text-slate-600 dark:text-slate-300">
               What {SPEC_TERMS.length} common specs mean in plain words, and how much they matter.

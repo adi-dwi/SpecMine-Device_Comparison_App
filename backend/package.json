@@ -8,18 +8,15 @@
     "dev": "node --watch app.js",
     "server": "node app.js",
     "test": "node --test",
-    "seed": "node scripts/seedDevices.js",
-    "import:mobiles": "node scripts/importMobilesCsv.js"
+    "seed": "node scripts/seedDevices.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "description": "",
   "dependencies": {
-    "colors": "^1.4.0",
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
-    "ejs": "^5.0.1",
     "express": "^5.2.1",
     "pg": "^8.20.0"
   }
