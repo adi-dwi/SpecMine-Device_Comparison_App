@@ -17,6 +17,8 @@ services:
         value: false
       - key: CORS_ORIGIN
         sync: false
+      - key: EMAIL_CODES
+        value: "off"
       - key: BREVO_API_KEY
         sync: false
       - key: EMAIL_FROM

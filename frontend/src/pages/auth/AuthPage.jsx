@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { FiArrowRight, FiMail, FiUser } from "react-icons/fi";
 import PasswordField from "../../components/PasswordField";
-import { registerUser } from "../../Api/authApi";
 import { useAuth } from "../../context/useAuth";
 import { getRedirectPath } from "../../utils/authRedirect";
 import VerifyCodeForm from "./VerifyCodeForm";
@@ -37,7 +36,7 @@ const registerBenefits = [
 const AuthPage = ({ mode = "login" }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { isAuthenticated, isLoading, login, confirmRegistration } = useAuth();
+  const { isAuthenticated, isLoading, login, register, confirmRegistration } = useAuth();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -92,12 +91,13 @@ const AuthPage = ({ mode = "login" }) => {
 
     try {
       if (isRegisterPage) {
-        const data = await registerUser({
+        const data = await register({
           name: formData.name,
           email: formData.email,
           password: formData.password,
         });
-        setVerification(data.verification);
+        if (data.verification) setVerification(data.verification);
+        else finishLogin();
       } else {
         await login({
           email: formData.email,

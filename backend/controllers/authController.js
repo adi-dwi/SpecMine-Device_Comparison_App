@@ -1,11 +1,12 @@
 import {
+  createUser,
   findUserByEmail,
   findUserById,
   replacePasswordHash,
   updatePasswordAndRevokeSessions,
   updateUser,
 } from "../repositories/userRepository.js";
-import { hashPassword, needsRehash, UNKNOWN_USER_HASH, verifyPassword } from "../utils/passwords.js";
+import { hashPassword, LEGACY_SHORTFALL_HASH, needsRehash, UNKNOWN_USER_HASH, verifyPassword } from "../utils/passwords.js";
 import { listActiveSessions, revokeOtherSessions, revokeSession } from "../repositories/sessionRepository.js";
 import {
   validateLoginPayload,
@@ -14,6 +15,7 @@ import {
   validateRegisterPayload,
 } from "../validators/requestValidators.js";
 import { sendData } from "../utils/apiResponse.js";
+import { areEmailCodesOn } from "../utils/mailer.js";
 import { createPasswordAttempts } from "../utils/passwordAttempts.js";
 import { clearSessionCookie } from "../utils/sessionCookie.js";
 import { formatUserResponse, startSession } from "../utils/startSession.js";
@@ -61,13 +63,15 @@ const registerUser = async (req, res, next) => {
       throw new Error("An account with this email already exists");
     }
 
+    const passwordHash = await hashPassword(password);
+
+    if (!areEmailCodesOn()) {
+      await startSession(req, res, 201, await createUser({ name, email, passwordHash }));
+      return;
+    }
+
     // The account is created once the code sent to this address is entered.
-    const verification = await startVerification(req, {
-      purpose: "register",
-      name,
-      email,
-      passwordHash: await hashPassword(password),
-    });
+    const verification = await startVerification(req, { purpose: "register", name, email, passwordHash });
     sendData(res, 202, { verification });
   } catch (error) {
     next(error);
@@ -83,9 +87,9 @@ const loginUser = async (req, res, next) => {
     const isPasswordValid = await verifyPassword(password, user?.passwordHash ?? UNKNOWN_USER_HASH);
 
     if (!user || !isPasswordValid) {
-      // Older hashes are cheaper to check. The extra check keeps a wrong password
-      // from being refused sooner than an unknown email.
-      if (user && needsRehash(user.passwordHash)) await verifyPassword(password, UNKNOWN_USER_HASH);
+      // Older hashes are cheaper to check. The extra check makes a wrong password
+      // take as long as an unknown email.
+      if (user && needsRehash(user.passwordHash)) await verifyPassword(password, LEGACY_SHORTFALL_HASH);
       res.status(401);
       throw new Error("Invalid email or password");
     }
@@ -99,7 +103,7 @@ const loginUser = async (req, res, next) => {
 };
 
 const getCurrentUser = async (req, res) => {
-  sendData(res, 200, { user: req.user });
+  sendData(res, 200, { user: formatUserResponse(req.user) });
 };
 
 const updateProfile = async (req, res, next) => {
@@ -121,11 +125,12 @@ const updateProfile = async (req, res, next) => {
       }
     }
 
-    // The new address replaces the old one once the code sent to it is entered.
-    const verification = isEmailChange
+    // With codes on, the new address replaces the old one once its code is entered.
+    const needsCode = isEmailChange && areEmailCodesOn();
+    const verification = needsCode
       ? await startVerification(req, { purpose: "change", email, userId: req.user.id })
       : undefined;
-    const user = await updateUser(req.user.id, { name });
+    const user = await updateUser(req.user.id, { name, email: isEmailChange && !needsCode ? email : undefined });
 
     sendData(res, 200, { user: formatUserResponse(user), verification });
   } catch (error) {

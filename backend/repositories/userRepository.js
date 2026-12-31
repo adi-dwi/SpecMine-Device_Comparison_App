@@ -15,6 +15,19 @@ const mapUserRow = (row) => {
   };
 };
 
+const createUser = async ({ name, email, passwordHash }) => {
+  const { rows } = await query(
+    `
+      INSERT INTO users (name, email, password_hash)
+      VALUES ($1, $2, $3)
+      RETURNING id, name, email, password_hash, created_at, email_verified_at;
+    `,
+    [name, email, passwordHash]
+  );
+
+  return mapUserRow(rows[0]);
+};
+
 const findUserByEmail = async (email) => {
   const normalizedEmail = String(email).trim().toLowerCase();
   const { rows } = await query(
@@ -44,17 +57,19 @@ const findUserById = async (id) => {
   return mapUserRow(rows[0]);
 };
 
-const updateUser = async (id, { name }) => {
-  if (name === undefined) return findUserById(id);
-
+// A changed email address starts out unverified.
+const updateUser = async (id, { name, email }) => {
   const { rows } = await query(
     `
       UPDATE users
-      SET name = $2, updated_at = NOW()
+      SET name = COALESCE($2, name),
+        email = COALESCE($3, email),
+        email_verified_at = CASE WHEN $3::text IS NULL THEN email_verified_at END,
+        updated_at = NOW()
       WHERE id = $1
       RETURNING id, name, email, password_hash, created_at, email_verified_at;
     `,
-    [id, name]
+    [id, name ?? null, email ?? null]
   );
 
   return mapUserRow(rows[0]);
@@ -83,4 +98,4 @@ const updatePasswordAndRevokeSessions = async (id, passwordHash) =>
     return mapUserRow(rows[0]);
   });
 
-export { findUserByEmail, findUserById, replacePasswordHash, updatePasswordAndRevokeSessions, updateUser };
+export { createUser, findUserByEmail, findUserById, replacePasswordHash, updatePasswordAndRevokeSessions, updateUser };

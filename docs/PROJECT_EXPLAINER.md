@@ -109,7 +109,7 @@ The backend lives in `backend` and is an ES module Express application.
 | `GET /api/health` | Readiness-style API and database health check |
 | `GET /api/devices` | Paginated device catalog; supports page, limit, q, brand, category |
 | `GET /api/devices/:id` | One normalized device |
-| `POST /api/auth/register` | Email a code to the new address |
+| `POST /api/auth/register` | Create the user and session, or email a code first when `EMAIL_CODES` is on |
 | `POST /api/auth/verification/confirm` | Check the code, then create the user and session |
 | `POST /api/auth/login` | Authenticate and create a session |
 | `POST /api/auth/logout` | Revoke current session |
@@ -142,7 +142,7 @@ The `devices` table stores common query fields (`id`, `brand`, `model`, `categor
 
 ### Authentication flow
 
-1. User registers with a six-digit code sent to their email, or logs in with email and password.
+1. User registers or logs in with email and password. With `EMAIL_CODES` on, registering also needs a six-digit code sent by email.
 2. Password verification uses Node's `scrypt` and timing-safe comparison. An unknown email takes as long to reject as a wrong password.
 3. The server creates a random opaque token, stores only its hash in `user_sessions`, and sets it as an HttpOnly cookie that page scripts can't read.
 4. The browser sends the cookie with protected calls. The API also accepts `Authorization: Bearer <token>` from other clients.

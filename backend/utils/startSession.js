@@ -1,5 +1,6 @@
 import { createSession, revokeSession } from "../repositories/sessionRepository.js";
 import { sendData } from "./apiResponse.js";
+import { areEmailCodesOn } from "./mailer.js";
 import { getSessionCookie, setSessionCookie } from "./sessionCookie.js";
 
 const formatUserResponse = (user) => ({
@@ -8,6 +9,7 @@ const formatUserResponse = (user) => ({
   email: user.email,
   createdAt: user.createdAt,
   emailVerified: user.emailVerified,
+  canVerifyEmail: areEmailCodesOn() && !user.emailVerified,
 });
 
 const startSession = async (req, res, status, user) => {
