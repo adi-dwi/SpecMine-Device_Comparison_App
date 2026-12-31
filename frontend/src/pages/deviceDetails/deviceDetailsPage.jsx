@@ -9,6 +9,8 @@ import {
   FiSmartphone,
 } from "react-icons/fi";
 import DeviceImage from "@/components/DeviceImage";
+import PhotoCredit from "@/components/PhotoCredit";
+import { getDeviceImageSrc, getDevicePhoto } from "@/content/devicePhotos";
 import Spinner from "../../components/Global-components/Spinner";
 import DeviceSectionSidebar from "../../components/Global-components/DeviceSectionSidebar";
 import { useCompare } from "../compare/context/useCompare";
@@ -290,11 +292,12 @@ const DeviceDetailsPage = () => {
 
             <div className="rounded-[30px] bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.14),_transparent_52%),linear-gradient(145deg,_rgba(15,23,42,0.05),_rgba(15,23,42,0.02))] p-6 shadow-[0_30px_80px_-45px_rgba(15,23,42,0.5)] dark:bg-[radial-gradient(circle_at_top,_rgba(56,189,248,0.2),_transparent_52%),linear-gradient(145deg,_rgba(15,23,42,0.8),_rgba(15,23,42,0.95))]">
               <DeviceImage
-                src={device.image}
+                src={getDeviceImageSrc(device)}
                 alt={getDeviceName(device)}
                 sectionKey={activeSectionKey}
                 variant="details"
               />
+              <PhotoCredit photo={getDevicePhoto(device)} />
             </div>
           </div>
         </section>

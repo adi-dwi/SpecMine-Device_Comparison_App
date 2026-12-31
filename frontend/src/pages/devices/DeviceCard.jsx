@@ -2,6 +2,7 @@ import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import DeviceImage from "../../components/DeviceImage";
 import { FiHeart } from "react-icons/fi";
+import { getDeviceImageSrc } from "../../content/devicePhotos";
 import { getDeviceSectionKey } from "./deviceSections";
 import { formatPrice, getDeviceName, isRecorded } from "../../utils/deviceSpecs";
 import { useAuth } from "../../context/useAuth";
@@ -36,7 +37,7 @@ const DeviceCard = ({ device, isSelected, onToggleCompare, compareLabel = "Add t
       className="group cursor-pointer rounded-xl border border-slate-200 bg-white p-4 transition hover:border-sky-400/40 dark:border-slate-700/80 dark:bg-slate-800/40"
     >
       <DeviceImage
-        src={device.image}
+        src={getDeviceImageSrc(device)}
         alt={getDeviceName(device)}
         sectionKey={getDeviceSectionKey(device)}
         variant="card"
